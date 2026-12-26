@@ -19,7 +19,7 @@ App Android (.NET MAUI, `net10.0-android`) con las mismas funciones que la app d
 | **M8** | Frenazos y acelerones, ruta sobre una cuadrícula, velocidad contra el GPS | Hecho. La ruta mide lo mismo que el viaje; falta con el teléfono bloqueado |
 | Combustible | Historial de llenados, medidor en Android Auto, marcha recomendada y más datos por viaje (0.10.0) | Hecho y visto en el S23. Falta verlo en la D-Max |
 | Respaldo | Guardar y recuperar todo en un archivo; licencia y firma propias (0.11.0) | Hecho |
-| Factura | Llenar galones, costo y fecha con una foto, leída en el teléfono | Hecho. Probado con cinco facturas; faltan más |
+| Factura | Llenar galones, costo y fecha con una foto, leída en el teléfono (0.12.0) | Hecho. Probado con cinco facturas; faltan más |
 
 **Con un vehículo real la app es de solo lectura.** El núcleo rechaza, antes de enviarlo, todo lo que no sea una consulta: no se
 pueden borrar códigos, ni escribir a mano en la Terminal algo que cambie el auto (spec §2b). Con el simulador, borrar

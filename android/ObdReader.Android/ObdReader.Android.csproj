@@ -10,8 +10,8 @@
 
     <ApplicationTitle>Lector OBD2</ApplicationTitle>
     <ApplicationId>io.github.jorgem726.obdreader</ApplicationId>
-    <ApplicationDisplayVersion>0.11.0</ApplicationDisplayVersion>
-    <ApplicationVersion>12</ApplicationVersion>
+    <ApplicationDisplayVersion>0.12.0</ApplicationDisplayVersion>
+    <ApplicationVersion>13</ApplicationVersion>
     <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
     <!-- Solo el procesador de los teléfonos de hoy: el APK pesa y tarda la mitad. Para un emulador de PC: -p:RuntimeIdentifier=android-x64. -->
     <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
