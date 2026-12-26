@@ -75,6 +75,7 @@ Lee también:
 ## Estructura
 
 ```
+CHANGELOG.md              qué trae cada versión de la app Android; de ahí salen las notas de cada Release
 LICENSE                   GPL-3.0 (copia en arduino/ObdReader/, que se distribuye aparte)
 spec/                     PROTOCOL.md, *.csv (tablas), test-vectors/*.txt, generate.ps1
 pc/
