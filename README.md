@@ -68,7 +68,7 @@ Necesitas Android 8 o más nuevo (64 bits) y un adaptador ELM327 **Bluetooth cl�
 
 1. En el teléfono, abre la [última versión](https://github.com/JorgeM726/OBDII-PC-and-Arduino-Port/releases/latest) y descarga el archivo `.apk`.
 2. Ábrelo y permite instalar apps de esa fuente. Instalar encima otra versión descargada de aquí conserva tus viajes y ajustes. Una compilada por ti para
-   probar se instala aparte, como **Lector OBD2 (dev)**, con sus propios datos.
+   probar se instala aparte, como **Lector OBD2 (dev)**, con un mapache de logo y sus propios datos.
 3. Conecta el adaptador al auto con la llave en ON y vincúlalo en los ajustes de Bluetooth del teléfono (el PIN suele ser `1234` o `0000`).
 4. En la app: **Conexión → Bluetooth clásico**, toca **Emparejados** y acepta el permiso. Elige el adaptador y toca **Conectar**.
 5. En **En vivo**, toca **Iniciar**. En Android Auto empieza solo.

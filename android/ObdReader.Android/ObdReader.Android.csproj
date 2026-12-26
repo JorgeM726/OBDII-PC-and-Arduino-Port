@@ -33,6 +33,8 @@
     <ApplicationId>$(ApplicationId).dev</ApplicationId>
     <ApplicationTitle>$(ApplicationTitle) (dev)</ApplicationTitle>
     <DefineConstants>$(DefineConstants);DEV_APP</DefineConstants>
+    <!-- Un mapache en vez del logo: en el radio el nombre sale cortado y las dos se verían iguales. -->
+    <LogoSuffix>dev</LogoSuffix>
   </PropertyGroup>
 
   <!-- La descarga pública. La llave y su contraseña llegan por variables de entorno desde tools/android-release.ps1: nunca van en el repo. -->
@@ -49,7 +51,7 @@
 
   <ItemGroup>
     <!-- Al compilar solo se mira la fecha de appicon.svg: si cambia únicamente el dibujo (appiconfg.svg), hay que tocarlo también o sale el ícono viejo. -->
-    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0B0B0C" />
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg$(LogoSuffix).svg" Color="#0B0B0C" />
     <!-- Barlow, licencia OFL 1.1 (Resources/Fonts/OFL.txt). -->
     <MauiFont Include="Resources\Fonts\*.ttf" />
     <!-- La licencia pide que el texto viaje con las fuentes, también dentro del APK. -->
@@ -57,7 +59,7 @@
     <!-- Lo mismo piden la GPL, la MIT y la Apache-2.0. -->
     <MauiAsset Include="..\..\LICENSE" LogicalName="GPL-3.0.txt" />
     <MauiAsset Include="Resources\Avisos\terceros.txt" LogicalName="Avisos-de-terceros.txt" />
-    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0B0B0C" BaseSize="128,128" />
+    <MauiSplashScreen Include="Resources\Splash\splash$(LogoSuffix).svg" Color="#0B0B0C" BaseSize="128,128" />
   </ItemGroup>
 
   <ItemGroup>

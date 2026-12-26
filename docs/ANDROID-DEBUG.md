@@ -142,9 +142,11 @@ El radio simulado de Google (*Desktop Head Unit*, DHU 2.0) está en `C:\Tools\an
 1. `pwsh tools/android-debug.ps1 connect`
 2. En Android Auto: menú **⋮** → **Iniciar servidor de la unidad principal**. El teléfono debe quedar desbloqueado mientras conecta.
 3. `pwsh tools/android-debug.ps1 car`
-4. En la ventana del radio, abre el menú de apps y elige **Lector OBD2 (dev)**.
+4. En la ventana del radio, abre el menú de apps y elige **Lector OBD2 (dev)**, la del mapache. En el menú el nombre sale cortado.
 
 - La primera vez, Android Auto pide permisos en el teléfono.
+- Si el radio se cierra al conectar, corre `car` otra vez. Si se queda en negro, detén e inicia de nuevo el servidor en el teléfono: atiende una sola conexión, y una
+  prueba del puerto 5277 desde la PC basta para dejarlo ocupado.
 - Al instalar otra versión con el radio abierto sale "detectó un error inesperado" o "no responde": da Salir y ábrela de nuevo.
 - Para probar otra pantalla, abre el DHU con otro archivo de su carpeta `config` (`--config=config\default_720p.ini`).
 - Las teclas `d` y `n` del DHU cambian entre día y noche, si en Más → Auto los colores están en "Según el radio".

@@ -205,6 +205,7 @@ verde: conectado). Al pie, el botón principal; si algo está en curso o falló,
 |---|---|
 | `ApplicationId` | `io.github.jorgem726.obdreader`; en Depuración y en la versión final de prueba, `io.github.jorgem726.obdreader.dev` |
 | `ApplicationTitle` | `Lector OBD2`; en las de prueba, `Lector OBD2 (dev)` |
+| Logo | El conector con el pulso; en las de prueba, un mapache con esa misma forma |
 | `ApplicationDisplayVersion` | `0.11.0` (respaldo, licencia y llave propia) |
 | `ApplicationVersion` | `12` |
 | `SupportedOSPlatformVersion` (minSdk) | **26** (Android 8.0) |
@@ -339,8 +340,9 @@ El APK de depuración queda en `android/ObdReader.Android/bin/Debug/net10.0-andr
    - [ ] Elegir otro `.zip`: lo dice y no cambia nada.
 
    De la app de depuración, que convive con la publicada:
-   - [ ] Instalarla con la publicada puesta: quedan las dos, y la publicada conserva sus viajes, llenados y ajustes.
-   - [ ] En el radio simulado aparecen las dos, y "Lector OBD2 (dev)" abre la de depuración.
+   - [x] Instalarla con la publicada puesta: quedan las dos, y la publicada conserva sus viajes, llenados y ajustes (2026-12-26, S23).
+   - [x] En el radio simulado aparecen las dos, y "Lector OBD2 (dev)" abre la de depuración, con sus datos. Sin adaptador elegido, el aviso nombra la correcta.
+   - [x] La lectura en segundo plano y su notificación, con el ID de pruebas y el simulador (2026-12-26, S23).
 
    Del M8 (mapa y eventos):
    - [x] El dibujo de la ruta y los eventos, con una ruta inventada, también en un viaje de 5 horas (2026-12-25, S23).
