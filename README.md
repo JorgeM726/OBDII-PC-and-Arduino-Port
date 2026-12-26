@@ -81,17 +81,17 @@ Necesitas Android 8 o más nuevo (64 bits) y un adaptador ELM327 **Bluetooth cl�
 
 ## Versiones
 
-| Versión | Fecha | Lo nuevo |
-|---|---|---|
-| **0.12.0** | 2026-12-26 | Foto de la factura: llena galones, costo y fecha del llenado. Se lee en el teléfono, sin internet. |
-| 0.11.0 | 2026-12-26 | Respaldo de tus datos en un archivo. Primera versión pública, con licencia GPL-3.0 y llave propia. |
-| 0.10.0 | 2026-12-25 | Historial de llenados, medidor de combustible en el radio y aviso de cuándo cambiar de marcha. |
-| 0.9.0 | 2026-12-25 | Pestañas, colores y gasto del viaje en Android Auto. Logo nuevo. Avisa si el tablero se congela. |
-| 0.8.0 | 2026-12-25 | Ruta de cada viaje, frenazos y acelerones, y la velocidad comparada con el GPS. |
-| 0.7.1 | 2026-12-25 | Viajes guardados con gráficas, contadores de la computadora y diésel que queda. |
-| 0.6.0 | 2026-12-25 | Tablero propio en Android Auto, lectura en segundo plano y mini gráficas. |
+| Versión | Fecha | Lo nuevo | Descarga |
+|---|---|---|---|
+| **0.12.0** | 2026-12-26 | Foto de la factura: llena galones, costo y fecha del llenado. Se lee en el teléfono, sin internet. | [APK](https://github.com/JorgeM726/OBDII-PC-and-Arduino-Port/releases/tag/android-v0.12.0) |
+| 0.11.0 | 2026-12-26 | Respaldo de tus datos en un archivo. Primera versión pública, con licencia GPL-3.0 y llave propia. | [APK](https://github.com/JorgeM726/OBDII-PC-and-Arduino-Port/releases/tag/android-v0.11.0) |
+| 0.10.0 | 2026-12-25 | Historial de llenados, medidor de combustible en el radio y aviso de cuándo cambiar de marcha. | — |
+| 0.9.0 | 2026-12-25 | Pestañas, colores y gasto del viaje en Android Auto. Logo nuevo. Avisa si el tablero se congela. | — |
+| 0.8.0 | 2026-12-25 | Ruta de cada viaje, frenazos y acelerones, y la velocidad comparada con el GPS. | — |
+| 0.7.1 | 2026-12-25 | Viajes guardados con gráficas, contadores de la computadora y diésel que queda. | — |
+| 0.6.0 | 2026-12-25 | Tablero propio en Android Auto, lectura en segundo plano y mini gráficas. | — |
 
-Solo se publica la descarga de la última.
+Qué trae cada una, en detalle: [`CHANGELOG.md`](CHANGELOG.md). Las anteriores a la 0.11.0 fueron de prueba, con otra firma, y no se descargan.
 
 ## Seguro para el auto y para ti
 

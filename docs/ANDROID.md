@@ -218,6 +218,8 @@ verde: conectado). Al pie, el botón principal; si algo está en curso o falló,
   contraseña no se puede volver a publicar una actualización: guarda una copia de las dos en otro lugar.
 - **Hacer la descarga:** `pwsh tools/android-release.ps1`. Pide la contraseña, compila la versión final, revisa que esté firmada con la llave propia y que no lleve rutas de
   la PC adentro, y la deja en `dist/` con su huella SHA-256.
+- **Publicar:** antes de fusionar, la versión nueva va en [`CHANGELOG.md`](../CHANGELOG.md) y en la tabla del README. El Release `android-v<versión>` lleva esos mismos cambios y las huellas
+  SHA-256. Las descargas anteriores se quedan.
 - **Probar la versión final antes de publicarla:** `pwsh tools/android-release.ps1 -TestKey`. No pide contraseña: usa la llave de desarrollo y el ID de pruebas. Se instala
   con `pwsh tools/android-debug.ps1 install -Apk dist/LectorOBD2-<versión>-prueba.apk`, en el lugar de la de depuración y con los datos de esa.
 - Android no actualiza una app con otra firma, y desinstalarla borra sus datos. La 0.11.0 es la primera descarga pública, la primera con esta llave y la primera con
