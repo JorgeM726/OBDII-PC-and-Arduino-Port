@@ -1284,6 +1284,8 @@ Android desde la 0.9.0; la de Windows todavía no tiene ícono propio.
 
 - Dibujo propio, sin marcas de Isuzu ni parecido con otras apps. Son `appicon.svg`, `appiconfg.svg`, `splash.svg` e `ic_reading.xml`; el mismo
   sirve para la app de Windows.
+- La app de pruebas lleva un mapache (2026-12-26, pedido del usuario): el mismo conector con orejas y antifaz, y el pulso como nariz y bigotes. Son
+  `appiconfgdev.svg` y `splashdev.svg`.
 - Talla S.
 
 ---

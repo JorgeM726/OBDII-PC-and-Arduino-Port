@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <!-- El mismo dibujo de Resources/AppIcon/appiconfgdev.svg. -->
+  <g transform="translate(-129.6 -104) scale(1.27)">
+    <path d="M 141.4 176 H 314.6 Q 334 176 330.5 194 L 313 268 Q 308.6 286 291.3 286 H 164.7 Q 147.4 286 143 268 L 125.5 194 Q 122 176 141.4 176 Z" fill="#FF7A1A" stroke="#FF7A1A" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M 128 190 L 131 143 Q 133 125 151 131 Q 178 141 199 172 Z M 328 190 L 325 143 Q 323 125 305 131 Q 278 141 257 172 Z" fill="#FF7A1A" stroke="#FF7A1A" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M 146 168 L 147 153 Q 148 147 154 150 Q 166 156 174 168 Z M 310 168 L 309 153 Q 308 147 302 150 Q 290 156 282 168 Z" fill="#0B0B0C" stroke="#0B0B0C" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M 134 205 Q 156 182 186 182 Q 206 183 219 196 M 322 205 Q 300 182 270 182 Q 250 183 237 196" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
+    <path d="M 121 222 Q 142 192 184 192 Q 212 194 228 212 Q 244 194 272 192 Q 314 192 335 222 Q 322 248 288 248 Q 252 246 238 228 Q 228 220 218 228 Q 204 246 168 248 Q 134 248 121 222 Z" fill="#0B0B0C"/>
+    <circle cx="180" cy="219" r="12.5" fill="#FFFFFF"/>
+    <circle cx="276" cy="219" r="12.5" fill="#FFFFFF"/>
+    <path d="M 160 268 H 203 L 215 253 L 234 281 L 246 268 H 296" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
