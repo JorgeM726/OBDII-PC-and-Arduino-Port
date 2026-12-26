@@ -203,20 +203,22 @@ verde: conectado). Al pie, el botón principal; si algo está en curso o falló,
 
 | Dato | Valor |
 |---|---|
-| `ApplicationId` | `io.github.jorgem726.obdreader` |
-| `ApplicationTitle` | `Lector OBD2` |
+| `ApplicationId` | `io.github.jorgem726.obdreader`; en Depuración, `io.github.jorgem726.obdreader.dev` |
+| `ApplicationTitle` | `Lector OBD2`; en Depuración, `Lector OBD2 (dev)` |
 | `ApplicationDisplayVersion` | `0.11.0` (respaldo, licencia y llave propia) |
 | `ApplicationVersion` | `12` |
 | `SupportedOSPlatformVersion` (minSdk) | **26** (Android 8.0) |
 | targetSdk | el que fija el workload de .NET 10 |
 
-- **Dos firmas.** Las compilaciones de depuración usan la llave de desarrollo de cada PC. La descarga pública va con una **llave propia**, que vive fuera del repo
+- **Dos apps, dos firmas.** Las compilaciones de depuración usan otro ID y la llave de desarrollo de cada PC: se instalan al lado de la publicada, con sus propios
+  datos, y nunca la reemplazan. La descarga pública va con una **llave propia**, que vive fuera del repo
   y solo tiene el dueño del proyecto. **Nunca** commitees llaves ni contraseñas: `.gitignore` las bloquea.
 - **Crear la llave (una sola vez):** `pwsh tools/android-release.ps1 -NewKey`. `keytool` pide la contraseña en la consola; nadie más la ve. Sin la llave o sin su
   contraseña no se puede volver a publicar una actualización: guarda una copia de las dos en otro lugar.
 - **Hacer la descarga:** `pwsh tools/android-release.ps1`. Pide la contraseña, compila la versión final, revisa que esté firmada con la llave propia y que no lleve rutas de
   la PC adentro, y la deja en `dist/` con su huella SHA-256.
-- Android no actualiza una app con otra firma: para pasar de una a otra hay que desinstalarla, y eso borra sus datos. Antes, **Más → Respaldo → Guardar un respaldo**.
+- Android no actualiza una app con otra firma. Quien tenga una anterior a la 0.11.0 debe desinstalarla, y eso borra sus datos: antes, **Más → Respaldo → Guardar un
+  respaldo**. Desde la 0.11.0 no hace falta: no desinstales la app para probar otra versión.
 
 ## 8. Entorno de compilación (Linux: sesión de Claude Code en la nube)
 
@@ -329,9 +331,14 @@ El APK de depuración queda en `android/ObdReader.Android/bin/Debug/net10.0-andr
    - [ ] Agregar un llenado olvidado con su fecha, corregir uno y borrarlo: lo que queda y la calibración cambian con ellos.
 
    Del respaldo:
-   - [ ] Más → Respaldo → Guardar: el archivo aparece en Descargas. Recuperarlo pregunta, dice qué trae, y la app se vuelve a abrir sola con todo.
-   - [ ] Desinstalar, instalar la versión con la llave propia y recuperar el respaldo: viajes, rutas, llenados y ajustes iguales que antes.
+   - [x] Más → Respaldo → Guardar: el archivo aparece en Descargas. Recuperarlo pregunta, dice qué trae, y la app se vuelve a abrir sola con todo.
+   - [x] Desinstalar, instalar la versión con la llave propia y recuperar el respaldo: viajes, rutas, llenados y ajustes iguales que antes (2026-12-26, S23,
+         probado por el usuario).
    - [ ] Elegir otro `.zip`: lo dice y no cambia nada.
+
+   De la app de depuración, que convive con la publicada:
+   - [ ] Instalarla con la publicada puesta: quedan las dos, y la publicada conserva sus viajes, llenados y ajustes.
+   - [ ] En el radio simulado aparecen las dos, y "Lector OBD2 (dev)" abre la de depuración.
 
    Del M8 (mapa y eventos):
    - [x] El dibujo de la ruta y los eventos, con una ruta inventada, también en un viaje de 5 horas (2026-12-25, S23).

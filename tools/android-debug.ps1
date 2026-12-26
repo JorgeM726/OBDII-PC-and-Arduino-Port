@@ -17,6 +17,8 @@
 .NOTES
   Para agentes: usa siempre -Seconds o -Dump con "logs"/"run" (sin ellos el log sigue hasta Ctrl+C).
   La dirección del último teléfono conectado se guarda en .adb-device (ignorado por git).
+  Trabaja con la app de depuración (…obdreader.dev). La publicada (…obdreader) tiene los viajes y llenados reales del usuario: con
+  -Package se puede abrir y leer su log, pero este script se niega a instalarla, borrar sus datos o desinstalarla.
 #>
 param(
     [Parameter(Position = 0)]
@@ -25,7 +27,7 @@ param(
     [Parameter(Position = 1)] [string] $Address,
     [Parameter(Position = 2)] [string] $Code,
     [string] $Apk,
-    [string] $Package = 'io.github.jorgem726.obdreader',
+    [string] $Package = 'io.github.jorgem726.obdreader.dev',
     [int] $Seconds = 0,
     [switch] $Dump,
     [string] $Out,
@@ -35,6 +37,12 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $stateFile = Join-Path $root '.adb-device'
+
+# La app publicada guarda datos que no se pueden recuperar sin un respaldo, y lleva otra firma: nada de aquí la cambia ni la borra.
+$publishedPackage = 'io.github.jorgem726.obdreader'
+if ($Package.Trim() -eq $publishedPackage -and $Action -in 'install', 'run', 'clear', 'uninstall') {
+    throw "'$Action' no se permite con la app publicada ($publishedPackage): tiene los viajes y llenados del usuario. Usa la de depuración, sin -Package."
+}
 
 # ------------------------------------------------------------------ adb
 function Find-Adb {
@@ -99,7 +107,8 @@ function Find-Apk {
     }
     $androidDir = Join-Path $root 'android'
     if (Test-Path $androidDir) {
-        $found = Get-ChildItem $androidDir -Recurse -Filter '*-Signed.apk' -ErrorAction SilentlyContinue |
+        # Por nombre: puede quedar un APK viejo con el ID de la app publicada.
+        $found = Get-ChildItem $androidDir -Recurse -Filter "$Package-Signed.apk" -ErrorAction SilentlyContinue |
             Where-Object FullName -match '[\\/]bin[\\/]' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
         if ($found) { return $found.FullName }
     }
@@ -127,11 +136,31 @@ function Test-ApkStale([string] $path) {
     return @($newer).Count -gt 0
 }
 
+# El ID es una cadena del manifiesto binario. Se busca con su cero final para no confundirlo con el de depuración, que empieza igual.
+# Sin aapt2: no abre rutas con "ñ" o acentos.
+function Assert-NotPublishedApk([string] $path) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [IO.Compression.ZipFile]::OpenRead($path)
+    try {
+        $entry = $zip.GetEntry('AndroidManifest.xml')
+        if (-not $entry) { throw "No es un APK: $path" }
+        $stream = $entry.Open(); $memory = [IO.MemoryStream]::new(); $stream.CopyTo($memory); $stream.Dispose()
+    }
+    finally { $zip.Dispose() }
+    $manifest = [Text.Encoding]::Latin1.GetString($memory.ToArray())
+    foreach ($encoding in [Text.Encoding]::UTF8, [Text.Encoding]::Unicode) {
+        if ($manifest.Contains([Text.Encoding]::Latin1.GetString($encoding.GetBytes("$publishedPackage`0")), [StringComparison]::Ordinal)) {
+            throw "Ese APK es el de la app publicada: instálalo desde el teléfono con KingInstaller (docs/ANDROID.md §10.1). Por adb, Android Auto deja de abrirla."
+        }
+    }
+}
+
 # El APK de -Apk o el último compilado; compila si no hay ninguno, si el código es más nuevo o con -Build.
 function Get-ApkToInstall {
     $path = Find-Apk
     if (-not $Apk -and ($Build -or -not $path -or (Test-ApkStale $path))) { Build-Apk | Out-Host; $path = Find-Apk }
-    if (-not $path) { throw 'No encontré el APK compilado (*-Signed.apk).' }
+    if (-not $path) { throw "No encontré el APK compilado ($Package-Signed.apk)." }
+    Assert-NotPublishedApk $path
     return $path
 }
 

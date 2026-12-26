@@ -11,6 +11,11 @@ Todo se hace con [`tools/android-debug.ps1`](../tools/android-debug.ps1). En la 
 `C:\Tools\android\platform-tools`. En otra PC, descarga *Android SDK Platform-Tools* de developer.android.com y
 define `$env:ADB`, o agrégalo al `PATH`.
 
+> **Hay dos apps en el teléfono, y conviven.** La **publicada** (`io.github.jorgem726.obdreader`, "Lector OBD2") tiene los viajes, llenados y ajustes
+> reales. La de **depuración** (`io.github.jorgem726.obdreader.dev`, "Lector OBD2 (dev)") es la que instala este script, con sus propios datos.
+> **Nunca desinstales la publicada ni borres sus datos** para resolver un problema de instalación: sin un respaldo no se recuperan. El script se niega a
+> hacerlo.
+
 ---
 
 ## 1. Preparar el S23 (una sola vez)
@@ -50,16 +55,18 @@ el teléfono. `connect` sin dirección lo encuentra solo. La dirección queda en
 | Comando | Qué hace |
 |---|---|
 | `run -Seconds 90` | Instala el último APK (lo compila si hace falta), limpia el log, abre la app y captura 90 s de log |
-| `install -Apk ruta\app-Signed.apk` | Instala un APK descargado (por ejemplo, de un PR o Release de GitHub) |
+| `install -Apk ruta\app-Signed.apk` | Instala un APK **de depuración** hecho en otro lado (por ejemplo, en una sesión en la nube). El publicado lo rechaza: ese va con KingInstaller ([`ANDROID.md`](ANDROID.md) §10.1) |
 | `install -GrantPermissions` | Instala concediendo todos los permisos (para probar sin los diálogos) |
 | `launch` / `stop` | Abre o detiene la app |
 | `logs -Seconds 60` | Captura 60 s del log de la app (sigue al proceso de la app) |
 | `logs -Dump` | Vuelca el log actual y termina (si la app ya se cerró, muestra los errores del runtime y de .NET) |
 | `screenshot` | Captura de pantalla en `.debug/screenshots/` |
-| `clear` | Borra los datos de la app (preferencias), como recién instalada |
-| `uninstall` / `disconnect` | Desinstala / se desconecta |
+| `clear` | Borra los datos de la app de depuración, como recién instalada |
+| `uninstall` / `disconnect` | Desinstala la app de depuración / se desconecta |
 
 Logs y capturas quedan en `.debug/` (ignorado por git).
+
+Para ver el log de la app publicada, sin cambiarla: `logs -Dump -Package io.github.jorgem726.obdreader`.
 
 > **Privacidad:** el log puede contener el VIN. Enmascáralo antes de compartirlo o de convertirlo en vectores.
 
@@ -74,6 +81,9 @@ Ejemplo de petición a la sesión:
 > Bluetooth clásico + Búsqueda profunda en el teléfono, y después revisa el log y la captura."
 
 ## 4. En el auto
+
+**Cierra por completo la app que no vas a usar.** El adaptador atiende a una sola, y las dos intentan conectarse al abrirlas. Lo que se grabe con la de
+depuración no aparece en la publicada.
 
 Hacen falta el teléfono y la laptop en la **misma red WiFi**. En el auto no hay red, así que:
 
@@ -93,7 +103,7 @@ Hacen falta el teléfono y la laptop en la **misma red WiFi**. En el auto no hay
 |---|---|
 | `connect` no encuentra el teléfono | Misma red WiFi; permitir `adb` en el firewall de Windows; o pasar la dirección a mano |
 | "No está disponible (offline)" | La depuración inalámbrica se apagó (cambio de red o reinicio): reactívala y corre `connect` |
-| La instalación falla | Bloqueador automático activo (§1.2); o hay una app con el mismo ID y otra firma: `uninstall` y reinstala |
+| La instalación falla | Bloqueador automático activo (§1.2). Si dice `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, la app de **depuración** instalada viene de otra PC, con otra firma: `uninstall` quita solo esa, con sus datos de prueba, y se instala de nuevo. **La publicada no se desinstala** |
 | La captura sale vacía | La pantalla estaba bloqueada o apagada |
 | Pide vincular de nuevo | Se revocaron las autorizaciones (*Opciones de desarrollador → Revocar autorizaciones*): repite §1.4 |
 | Usas la app de Claude en el mismo S23 para dirigir la sesión | Funciona, pero `screenshot` captura lo que esté en pantalla: cambia a la app OBD antes de pedir la captura |
@@ -113,7 +123,9 @@ C:\Tools\dotnet\dotnet.exe build android/ObdReader.Android -t:InstallAndroidDepe
 NuGet si esa carpeta existe.
 
 Usa rutas en `C:\Tools` (sin la "ñ" del perfil de usuario) para evitar problemas del toolchain. Si no quieres
-instalarlo, descarga el APK que genere la sesión en la nube o la CI y usa `install -Apk`.
+instalarlo, descarga el APK que genere la sesión en la nube y usa `install -Apk`.
+
+No instales con `dotnet build -t:Install -c Release`: esa versión lleva el ID de la app publicada y la firma de desarrollo.
 
 ## 7. Android Auto en la PC (Desktop Head Unit)
 
@@ -130,7 +142,7 @@ El radio simulado de Google (*Desktop Head Unit*, DHU 2.0) está en `C:\Tools\an
 1. `pwsh tools/android-debug.ps1 connect`
 2. En Android Auto: menú **⋮** → **Iniciar servidor de la unidad principal**. El teléfono debe quedar desbloqueado mientras conecta.
 3. `pwsh tools/android-debug.ps1 car`
-4. En la ventana del radio, abre el menú de apps y elige **Lector OBD2**.
+4. En la ventana del radio, abre el menú de apps y elige **Lector OBD2 (dev)**.
 
 - La primera vez, Android Auto pide permisos en el teléfono.
 - Al instalar otra versión con el radio abierto sale "detectó un error inesperado" o "no responde": da Salir y ábrela de nuevo.
