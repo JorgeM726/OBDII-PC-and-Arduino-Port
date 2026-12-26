@@ -66,6 +66,18 @@
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <!-- Android Auto. 1.7.0.1 es la que pide las mismas versiones de AndroidX que MAUI 10.0.110. -->
     <PackageReference Include="Xamarin.AndroidX.Car.App.App" Version="1.7.0.1" />
+    <!-- Lee la foto de la factura en el teléfono. SkiaSharp trae aparte su parte de Android: debe ser la misma versión que pide RapidOcrNet. -->
+    <PackageReference Include="RapidOcrNet" Version="4.2.0" GeneratePathProperty="true" />
+    <!-- Lo pide RapidOcrNet. Trae telemetría encendida: se apaga en AndroidManifest.xml y en entorno.txt. Al actualizarlo, leer su Privacy.md. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.29.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Android" Version="3.119.1" />
+    <!-- Lo trae RapidOcrNet. Para NuGet, Android también es Linux: si entra, su libSkiaSharp.so compite con la de Android y la app se cae al leer. -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.1" ExcludeAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AndroidEnvironment Include="Platforms\Android\entorno.txt" />
+    <MauiAsset Include="$(PkgRapidOcrNet)\models\v5\*" LogicalName="lector/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

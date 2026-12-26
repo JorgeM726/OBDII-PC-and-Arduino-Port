@@ -19,6 +19,7 @@ App Android (.NET MAUI, `net10.0-android`) con las mismas funciones que la app d
 | **M8** | Frenazos y acelerones, ruta sobre una cuadrícula, velocidad contra el GPS | Hecho. La ruta mide lo mismo que el viaje; falta con el teléfono bloqueado |
 | Combustible | Historial de llenados, medidor en Android Auto, marcha recomendada y más datos por viaje (0.10.0) | Hecho y visto en el S23. Falta verlo en la D-Max |
 | Respaldo | Guardar y recuperar todo en un archivo; licencia y firma propias (0.11.0) | Hecho |
+| Factura | Llenar galones, costo y fecha con una foto, leída en el teléfono | Hecho. Probado con cinco facturas; faltan más |
 
 **Con un vehículo real la app es de solo lectura.** El núcleo rechaza, antes de enviarlo, todo lo que no sea una consulta: no se
 pueden borrar códigos, ni escribir a mano en la Terminal algo que cambie el auto (spec §2b). Con el simulador, borrar
@@ -46,6 +47,7 @@ ObdReader.Mobile.Presentation/        net10.0 sin MAUI
                                       computador de viaje (fórmulas del núcleo, spec §10) y el precio del combustible
   Trips/                              los viajes guardados: base SQLite (TripStore), quién los va guardando (TripRecorder), semanas y gráficas; la ruta
                                       (RouteStore, RouteRecorder) y su dibujo (TripRoute)
+  Receipts/                           la foto de la factura: de los trozos de texto a renglones, y de ahí a galones, costo y fecha
   Services/                           interfaces de la plataforma + SimulatorTransportFactory
 ObdReader.Mobile.Presentation.Tests/  xUnit: los ViewModels contra el simulador, sin emulador (Windows y Linux)
 Directory.Build.props                 en Windows, encuentra las herramientas de C:\Tools
@@ -107,6 +109,9 @@ Requisitos: .NET 10 SDK, workload `maui-android`, JDK 17 y Android SDK. Cómo in
 |---|---|---|---|
 | Microsoft.Maui.Controls (trae AndroidX, Material y Glide) | la del workload (10.0.110) | MIT (AndroidX y Material: Apache-2.0; Glide: BSD, MIT y Apache-2.0) | App |
 | Xamarin.AndroidX.Car.App.App (Android Auto; trae Guava y AndroidX Media) | 1.7.0.1 | MIT (AndroidX y Guava: Apache-2.0) | App |
+| RapidOcrNet (lee la factura; trae los modelos PP-OCRv5 de PaddleOCR y Clipper2 2.0.0) | 4.2.0 | Apache-2.0 (Clipper2: BSL-1.0; PContourNet: MIT) | App |
+| Microsoft.ML.OnnxRuntime (lo pide RapidOcrNet; trae System.Numerics.Tensors). **Su telemetría va apagada**: `AndroidManifest.xml` y `entorno.txt` | 1.29.0 | MIT | App |
+| SkiaSharp y SkiaSharp.NativeAssets.Android (los pide RapidOcrNet) | 3.119.1 | MIT | App |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | Presentación |
 | Microsoft.Data.Sqlite (trae SQLitePCLRaw 2.1.14 con SQLite) | 10.0.16 | MIT (SQLitePCLRaw: Apache-2.0; SQLite: dominio público) | Presentación |
 | Barlow y Barlow Semi Condensed (tipografía, 4 archivos) | la de google/fonts, 2026-12 | OFL 1.1 ([`OFL.txt`](ObdReader.Android/Resources/Fonts/OFL.txt)) | App |

@@ -96,7 +96,7 @@ Solo se publica la descarga de la última.
 - **Con un vehículo real, la app Android solo lee.** Un candado en el núcleo rechaza, antes de enviarlo, todo lo que no sea una consulta. No borra códigos ni cambia
   nada en el auto, y no hay ajuste para apagarlo.
 - **Tus datos se quedan en el teléfono.** Sin cuentas, anuncios ni estadísticas de uso. Lo único que la app busca en internet es el precio del combustible en Guatemala, y
-  se puede apagar. El respaldo de Google de tu teléfono puede incluir los viajes, pero no las rutas.
+  se puede apagar. La foto de una factura se lee en el teléfono y se borra al terminar. El respaldo de Google de tu teléfono puede incluir los viajes, pero no las rutas.
 - **La ruta está apagada** hasta que la enciendas. Se dibuja sobre una cuadrícula, sin mapa de fondo, para que ningún servidor sepa por dónde andas.
 
 ## Qué adaptador sirve

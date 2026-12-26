@@ -1,3 +1,5 @@
+using ObdReader.Mobile.Presentation.Receipts;
+
 namespace ObdReader.Mobile.Presentation.Services;
 
 /// <summary>Ejecuta acciones en el hilo de la interfaz. El tráfico del adaptador llega desde otros hilos.</summary>
@@ -50,6 +52,21 @@ public interface IBackupFiles
 
     /// <summary>Cierra la app y la vuelve a abrir desde cero.</summary>
     void Restart();
+}
+
+/// <summary>La foto de una factura. Se lee en el teléfono: no se guarda ni se envía.</summary>
+public interface IReceiptReader
+{
+    /// <summary>Abre la cámara, o la galería.</summary>
+    /// <returns>Dónde quedó la copia de trabajo. null si no tomó ni eligió ninguna.</returns>
+    Task<string?> GetPhotoAsync(bool camera);
+
+    /// <summary>Lee el texto. Tarda unos segundos.</summary>
+    /// <param name="area">Solo esa parte, de cerca. null = toda la foto.</param>
+    Task<PhotoText> ReadAsync(string photo, PhotoArea? area, CancellationToken cancel);
+
+    /// <summary>Borra la copia de trabajo.</summary>
+    void Discard(string photo);
 }
 
 /// <summary>Versión de la app y del teléfono, para el encabezado del registro compartido.</summary>

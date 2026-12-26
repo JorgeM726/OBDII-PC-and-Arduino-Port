@@ -45,6 +45,7 @@ function Show-Summary([string]$pattern, [scriptblock]$command) {
     if ($LASTEXITCODE -ne 0) { $lines } else { $lines | Select-String $pattern | ForEach-Object Line }
 }
 function P([string]$relative) { Join-Path $root $relative }
+. (P 'tools/telemetry.ps1')
 
 Step 'Tablas generadas al día' {
     # Si regenerar cambia los archivos, alguien editó spec/*.csv sin correr spec/generate.ps1.
@@ -87,7 +88,12 @@ Step 'Compilación app Android (MAUI)' {
     if (-not $apk) { 'error: el APK de depuración no lleva su propio ID (…obdreader.dev).'; $global:LASTEXITCODE = 1; return }
     # Sin este archivo, Android Auto dice que la app no responde, y nada más lo delata.
     $zip = [System.IO.Compression.ZipFile]::OpenRead($apk.FullName)
-    try { $complete = $null -ne $zip.GetEntry('car-app-api.level') } finally { $zip.Dispose() }
+    try {
+        $complete = $null -ne $zip.GetEntry('car-app-api.level')
+        $sends = Test-Telemetry $zip
+    }
+    finally { $zip.Dispose() }
+    if ($sends) { "error: $sends"; $global:LASTEXITCODE = 1; return }
     if ($complete) { 'El APK trae lo que pide Android Auto.' }
     else { 'error: al APK le falta car-app-api.level: no abriría en Android Auto.'; $global:LASTEXITCODE = 1 }
 }

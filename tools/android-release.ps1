@@ -12,6 +12,7 @@
 #>
 param([switch] $NewKey, [switch] $TestKey)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'telemetry.ps1')
 $root = Split-Path $PSScriptRoot -Parent
 $key = $env:OBDREADER_KEYSTORE ?? ($IsWindows ? 'C:\Tools\llaves\obdreader.keystore' : (Join-Path $HOME '.obdreader/obdreader.keystore'))
 $jdk = $env:JAVA_HOME ?? 'C:\Tools\jdk-17'
@@ -84,6 +85,7 @@ $zip = [IO.Compression.ZipFile]::OpenRead($apk.FullName)
 try {
     # Lo mismo que revisa verify.ps1, y que no salga el usuario de esta PC.
     if (-not ($zip.Entries.FullName -match 'car-app-api\.level')) { throw 'Al APK le falta car-app-api.level: Android Auto no la abriría.' }
+    if ($sends = Test-Telemetry $zip) { throw $sends }
     # Cada byte como una letra: así se busca igual en binarios que en texto.
     $bytewise = [Text.Encoding]::Latin1
     $needles = foreach ($encoding in [Text.Encoding]::UTF8, [Text.Encoding]::Unicode, $bytewise) { $bytewise.GetString($encoding.GetBytes("Users\$([Environment]::UserName)")) }

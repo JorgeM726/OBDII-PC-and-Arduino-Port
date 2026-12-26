@@ -689,10 +689,14 @@ guardado).
   rendimiento y lo que queda no se guardan, salen del historial.
 - ✅ **Uno olvidado** se agrega con su fecha. La app separa lo que se manejó antes y después con los viajes guardados.
 - ✅ Lo que se pagó pasa a ser el precio del galón, y con él el costo de cada viaje.
-- **Foto de la factura (M), en su propio PR.** Leer los galones, el total y la fecha de una foto y llenar el formulario; el usuario confirma antes de guardar. El
-  reconocimiento de texto debe correr en el teléfono, sin subir la foto: la factura trae nombre y NIT. Con la GPLv3 la opción
-  natural es Tesseract (Apache-2.0, más lento y menos preciso con tickets). ML Kit de Google no es libre: distribuir la app con él dentro pediría una excepción en la licencia. Las facturas de cada gasolinera son distintas: hacen falta ejemplos con los datos tapados. Los km no vienen en la
-  factura: se siguen escribiendo, o salen de otra foto al tablero.
+- ✅ **Foto de la factura.** Registrar llenado → Tomar foto o Elegir foto: llena galones, costo, fecha y, si la trae, la hora. El usuario revisa, escribe los km y guarda.
+  - Se lee en el teléfono, sin internet: la factura trae nombre y NIT. La foto se borra al terminar. La toma la app de cámara, así que no hay permiso nuevo.
+  - El motor es ONNX Runtime, de Microsoft (MIT). **Trae encendido un envío de datos de uso**; aquí va apagado por dos vías y `verify.ps1` revisa que siga así.
+  - **Un número se acepta solo si galones por precio da el total.** Si no cuadra, ese dato queda como estaba y la app lo dice. A la fecha no la protege ninguna cuenta: una
+    que no existe o que no ha llegado se descarta.
+  - Lee RapidOCR (modelos PP-OCRv5 de PaddleOCR, Apache-2.0). Se comparó con Tesseract en la PC, con cinco facturas de Shell, UNO y Puma (2026-12-26): RapidOCR leyó
+    completas las cinco, y Tesseract una. Torcidas, oscuras, borrosas o reducidas, 19 de 30 contra 3 de 30. ML Kit de Google no es libre y no cabe en la GPLv3.
+  - Falta: probarla con más facturas y otras gasolineras. Los km no vienen en la factura; una foto del tablero queda como idea.
 
 **Marcha y salida de la caja** (caja manual). El auto no las reporta. Con las relaciones de la caja, falta un solo número que cambia de una
 camioneta a otra: las RPM por km/h en la marcha directa (diferencial, llanta y velocímetro). La app lo aprende sola, en cualquier marcha, tras
@@ -1320,7 +1324,7 @@ hitos M2, M5 y M6 de la app Android.
    información del vehículo (B3) y el nivel de combustible estimado con su autonomía (C3).
 3. **Mapa y eventos** (M8, con un recorrido real de la D-Max): D2, con frenazos y acelerones, y la comparación del velocímetro con el GPS.
 4. ✅ **Segunda vuelta de Android Auto** (C2): tema claro u oscuro, pestañas, gasto del viaje y marcha recomendada (C3). Con ella, el logo nuevo (G7).
-   En la 0.10.0, además: historial de llenados y medidor de combustible (C3), y más datos en cada viaje para D7. Después, la foto de la factura (C3) y el informe (B6).
+   En la 0.10.0, además: historial de llenados y medidor de combustible (C3), y más datos en cada viaje para D7. ✅ La foto de la factura (C3). Después, el informe (B6).
 5. **D7** (historial de la camioneta) y **D8** (estadísticas del conductor) al final, con datos ya acumulados.
 
 | Versión | Contenido | Talla total | Por qué en este orden |

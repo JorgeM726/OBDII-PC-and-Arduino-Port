@@ -333,6 +333,16 @@ El APK de depuración queda en `android/ObdReader.Android/bin/Debug/net10.0-andr
    - [ ] Combustible: lo que queda en el tanque, comparado con la aguja a medio tanque y cerca de la reserva.
    - [ ] Agregar un llenado olvidado con su fecha, corregir uno y borrarlo: lo que queda y la calibración cambian con ellos.
 
+   De la foto de la factura:
+   - [x] Registrar llenado → **Elegir foto**: llena galones, costo y fecha, y dice qué revisar. No pide permisos. Tarda unos 3 s (2026-12-26, S23).
+   - [x] **Tomar foto** abre la cámara. Cancelarla no cambia nada (2026-12-26, S23).
+   - [ ] Una foto tomada ahí mismo, con la factura en la mano y con poca luz.
+   - [ ] Una foto de otra cosa, o de una factura borrosa: lo dice y no inventa números.
+   - [x] Salir de la pantalla mientras lee: no pasa nada raro al volver, y no queda ninguna copia de la foto (2026-12-26, S23).
+   - [x] No sale nada a internet: con la consulta del precio apagada, `adb shell dumpsys netstats detail` no cambia para la app (2026-12-26, S23). Repetirla al actualizar
+         ONNX Runtime.
+   - [ ] Con facturas propias de otras gasolineras. Anotar cuál no se leyó y qué trae distinto.
+
    Del respaldo:
    - [x] Más → Respaldo → Guardar: el archivo aparece en Descargas. Recuperarlo pregunta, dice qué trae, y la app se vuelve a abrir sola con todo.
    - [x] Desinstalar, instalar la versión con la llave propia y recuperar el respaldo: viajes, rutas, llenados y ajustes iguales que antes (2026-12-26, S23,

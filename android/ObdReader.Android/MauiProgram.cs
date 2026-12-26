@@ -67,6 +67,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ILocationSource, AndroidLocation>();
         builder.Services.AddSingleton<RouteRecorder>();
         builder.Services.AddSingleton<DrivingComputer>();
+        builder.Services.AddSingleton<IReceiptReader, AndroidReceiptReader>();
         builder.Services.AddSingleton<FuelViewModel>();
         builder.Services.AddSingleton<IBackgroundReading, AndroidBackgroundReading>();
         builder.Services.AddSingleton<LiveReader>();
