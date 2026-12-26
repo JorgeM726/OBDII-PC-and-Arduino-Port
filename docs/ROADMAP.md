@@ -1190,18 +1190,18 @@ criterio: solo con un vehículo Nissan para validar.
 
 ## Fase G: calidad, distribución y operación (continua)
 
-### G1. CI en GitHub Actions ⭐
+### G1. ✅ CI en GitHub Actions ⭐
 
-Un archivo `.github/workflows/verify.yml` en `windows-latest` que:
+[`.github/workflows/verify.yml`](../.github/workflows/verify.yml) corre con cada pull request y con cada cambio que llega a `main`, en dos trabajos a la vez:
 
-1. instala el .NET 10 SDK (`actions/setup-dotnet`);
-2. corre `dotnet test pc/ObdReader.slnx`;
-3. instala llvm-mingw o usa el MSVC del runner y corre `arduino/ObdReader/tests/host/run-tests.ps1`, adaptado
-   para aceptar `cl.exe`;
-4. instala arduino-cli + core `arduino:renesas_uno` + ArduinoBLE (con caché) y corre `arduino/build.ps1`;
-5. verifica que las tablas generadas estén al día (`spec/generate.ps1` + `git diff --exit-code`).
+1. **Windows:** `verify.ps1 -Strict -SkipArduinoBuild`: tablas generadas al día, pruebas C# y de la app, WPF, APK de depuración y pruebas C++ con el g++ que ya
+   trae el equipo de GitHub. Con `-Strict`, un paso sin su herramienta es una falla.
+2. **Linux:** `arduino/build.ps1`, los ejemplos para el UNO R4, con arduino-cli, la placa y ArduinoBLE en caché.
 
-No requiere secretos. En un repo público, los runners estándar de GitHub son gratuitos.
+- Las versiones son fijas, las mismas de `C:\Tools`: al actualizar una herramienta, se cambia en los dos lados. Las acciones van por su commit y arduino-cli se revisa con
+  su SHA-256.
+- Solo lee el repo: sin secretos, sin firma y sin publicar nada. El APK que compila no se guarda.
+- En un repo público, los equipos estándar de GitHub son gratuitos.
 
 ### G2. Ejecutable autocontenido e instalador
 

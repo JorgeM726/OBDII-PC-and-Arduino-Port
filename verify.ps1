@@ -6,7 +6,7 @@
 #   5. compilación de la app Android (si está el workload maui-android)
 #   6. pruebas C++ de la librería Arduino en el host (mismos vectores + autoprueba)
 #   7. compilación de todos los ejemplos para el UNO R4 WiFi (si hay arduino-cli)
-# Un paso cuya herramienta no está instalada queda como OMITIDO (no falla), salvo con -Strict.
+# Un paso cuya herramienta no está instalada queda como OMITIDO (no falla), salvo con -Strict. Lo que se omite a propósito (-Skip…) nunca falla.
 # Uso: pwsh -File verify.ps1 [-SkipArduinoBuild] [-SkipAndroid] [-Strict]
 param([switch] $SkipArduinoBuild, [switch] $SkipAndroid, [switch] $Strict)
 $ErrorActionPreference = 'Stop'
@@ -33,11 +33,16 @@ function Step([string]$name, [scriptblock]$action) {
     $outcome = @(& $action)
     if ($outcome.Count -eq 1 -and "$($outcome[0])".StartsWith('OMITIDO')) {
         Write-Host $outcome[0] -ForegroundColor Yellow
-        $results[$name] = if ($Strict) { 'FALLA (falta herramienta)' } else { $outcome[0] }
+        $results[$name] = if ($Strict -and $outcome[0] -notlike 'OMITIDO: -Skip*') { 'FALLA (falta herramienta)' } else { $outcome[0] }
         return
     }
     $outcome | ForEach-Object { Write-Host $_ }
     $results[$name] = if ($LASTEXITCODE -eq 0) { 'OK' } else { 'FALLA' }
+}
+# De un programa se muestra solo lo que coincide con el patrón; si falla, todo: en GitHub Actions no hay otra forma de saber qué pasó.
+function Show-Summary([string]$pattern, [scriptblock]$command) {
+    $lines = @(& $command 2>&1 | ForEach-Object { "$_" })
+    if ($LASTEXITCODE -ne 0) { $lines } else { $lines | Select-String $pattern | ForEach-Object Line }
 }
 function P([string]$relative) { Join-Path $root $relative }
 
@@ -55,21 +60,18 @@ Step 'Tablas generadas al día' {
 
 Step 'Pruebas C# del núcleo' {
     if (-not $dotnet) { return 'OMITIDO: no hay .NET SDK' }
-    & $dotnet test (P 'pc/tests/ObdReader.Core.Tests/ObdReader.Core.Tests.csproj') 2>&1 |
-        Select-String 'Passed!|Failed!|error' | ForEach-Object Line
+    Show-Summary 'Passed!|Failed!|error' { & $dotnet test (P 'pc/tests/ObdReader.Core.Tests/ObdReader.Core.Tests.csproj') }
 }
 
 Step 'Pruebas de presentación (app Android)' {
     if (-not $dotnet) { return 'OMITIDO: no hay .NET SDK' }
-    & $dotnet test (P 'android/ObdReader.Mobile.Presentation.Tests/ObdReader.Mobile.Presentation.Tests.csproj') 2>&1 |
-        Select-String 'Passed!|Failed!|error' | ForEach-Object Line
+    Show-Summary 'Passed!|Failed!|error' { & $dotnet test (P 'android/ObdReader.Mobile.Presentation.Tests/ObdReader.Mobile.Presentation.Tests.csproj') }
 }
 
 Step 'Compilación app de escritorio (WPF)' {
     if (-not $dotnet) { return 'OMITIDO: no hay .NET SDK' }
     if (-not $IsWindows) { return 'OMITIDO: WPF solo compila en Windows' }
-    & $dotnet build (P 'pc/src/ObdReader.Desktop/ObdReader.Desktop.csproj') -v quiet -nologo 2>&1 |
-        Select-String 'error|Build succeeded|Compilación correcta' | ForEach-Object Line
+    Show-Summary 'error|Build succeeded|Compilación correcta' { & $dotnet build (P 'pc/src/ObdReader.Desktop/ObdReader.Desktop.csproj') -v quiet -nologo }
 }
 
 Step 'Compilación app Android (MAUI)' {
@@ -78,11 +80,12 @@ Step 'Compilación app Android (MAUI)' {
     if (-not $dotnet) { return 'OMITIDO: no hay .NET SDK' }
     $workloads = & $dotnet workload list 2>&1 | Out-String
     if ($workloads -notmatch 'maui-android|android') { return 'OMITIDO: falta el workload (dotnet workload install maui-android)' }
-    & $dotnet build $project -f net10.0-android -v quiet -nologo 2>&1 |
-        Select-String 'error|Build succeeded|Compilación correcta' | ForEach-Object Line
+    Show-Summary 'error|Build succeeded|Compilación correcta' { & $dotnet build $project -f net10.0-android -v quiet -nologo }
     if ($LASTEXITCODE -ne 0) { return }
+    # Con el ID de la app publicada, una prueba chocaría en el teléfono con la que tiene los datos del usuario.
+    $apk = Get-ChildItem (P 'android/ObdReader.Android/bin/Debug') -Recurse -Filter '*.obdreader.dev-Signed.apk' | Sort-Object LastWriteTime | Select-Object -Last 1
+    if (-not $apk) { 'error: el APK de depuración no lleva su propio ID (…obdreader.dev).'; $global:LASTEXITCODE = 1; return }
     # Sin este archivo, Android Auto dice que la app no responde, y nada más lo delata.
-    $apk = Get-ChildItem (P 'android/ObdReader.Android/bin/Debug') -Recurse -Filter '*-Signed.apk' | Sort-Object LastWriteTime | Select-Object -Last 1
     $zip = [System.IO.Compression.ZipFile]::OpenRead($apk.FullName)
     try { $complete = $null -ne $zip.GetEntry('car-app-api.level') } finally { $zip.Dispose() }
     if ($complete) { 'El APK trae lo que pide Android Auto.' }
@@ -93,7 +96,8 @@ Step 'Pruebas C++ (librería Arduino en el host)' {
     $hasCompiler = $env:CXX -or (Get-Command g++ -ErrorAction SilentlyContinue) -or (Get-Command clang++ -ErrorAction SilentlyContinue) -or
                    (Test-Path 'C:\Tools\llvm-mingw\bin\clang++.exe') -or (Test-Path 'C:\Tools\w64devkit\bin\g++.exe')
     if (-not $hasCompiler) { return 'OMITIDO: no hay compilador C++' }
-    pwsh -NoProfile -File (P 'arduino/ObdReader/tests/host/run-tests.ps1') 2>&1 | Select-Object -Last 3
+    $lines = @(pwsh -NoProfile -File (P 'arduino/ObdReader/tests/host/run-tests.ps1') 2>&1 | ForEach-Object { "$_" })
+    if ($LASTEXITCODE -ne 0) { $lines } else { $lines | Select-Object -Last 3 }
 }
 
 Step 'Compilación UNO R4 WiFi' {
