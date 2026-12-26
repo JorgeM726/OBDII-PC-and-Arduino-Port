@@ -1,0 +1,74 @@
+code;description
+P0016;Posición del cigüeñal y del árbol de levas no coinciden (banco 1, sensor A)
+P0045;Circuito de control del turbo abierto
+P0087;Presión del riel de combustible demasiado baja
+P0088;Presión del riel de combustible demasiado alta
+P0089;Regulador de presión de combustible: funcionamiento incorrecto
+P0091;Regulador de presión de combustible: señal de control baja
+P0092;Regulador de presión de combustible: señal de control alta
+P0093;Fuga grande en el sistema de combustible
+P0100;Circuito del sensor de flujo de aire (MAF)
+P0101;Sensor MAF: lectura fuera del rango esperado
+P0102;Sensor MAF: señal baja
+P0103;Sensor MAF: señal alta
+P0106;Sensor de presión del múltiple (MAP): lectura fuera del rango esperado
+P0110;Circuito del sensor de temperatura del aire de admisión
+P0115;Circuito del sensor de temperatura del refrigerante
+P0117;Sensor de temperatura del refrigerante: señal baja
+P0118;Sensor de temperatura del refrigerante: señal alta
+P0120;Circuito del sensor de posición del acelerador
+P0121;Sensor de posición del acelerador: lectura fuera del rango esperado
+P0128;El refrigerante no alcanza la temperatura de operación (revisar termostato)
+P0130;Circuito del sensor de oxígeno (banco 1, sensor 1)
+P0133;Sensor de oxígeno (banco 1, sensor 1): respuesta lenta
+P0135;Calentador del sensor de oxígeno (banco 1, sensor 1)
+P0141;Calentador del sensor de oxígeno (banco 1, sensor 2)
+P0171;Mezcla demasiado pobre (banco 1)
+P0172;Mezcla demasiado rica (banco 1)
+P0174;Mezcla demasiado pobre (banco 2)
+P0175;Mezcla demasiado rica (banco 2)
+P0190;Circuito del sensor de presión del riel de combustible
+P0234;Presión del turbo por encima del límite
+P0299;Presión del turbo por debajo de lo esperado
+P0300;Fallas de combustión aleatorias o en varios cilindros
+P0301;Falla de combustión en el cilindro 1
+P0302;Falla de combustión en el cilindro 2
+P0303;Falla de combustión en el cilindro 3
+P0304;Falla de combustión en el cilindro 4
+P0305;Falla de combustión en el cilindro 5
+P0306;Falla de combustión en el cilindro 6
+P0307;Falla de combustión en el cilindro 7
+P0308;Falla de combustión en el cilindro 8
+P0325;Circuito del sensor de detonación (banco 1)
+P0335;Circuito del sensor de posición del cigüeñal
+P0340;Circuito del sensor de posición del árbol de levas
+P0380;Circuito de las bujías de precalentamiento (A)
+P0401;Flujo de recirculación de gases (EGR) insuficiente
+P0402;Flujo de recirculación de gases (EGR) excesivo
+P0403;Circuito de control de la recirculación de gases (EGR)
+P0410;Sistema de inyección de aire secundario
+P0420;Eficiencia del catalizador por debajo del umbral (banco 1)
+P0430;Eficiencia del catalizador por debajo del umbral (banco 2)
+P0440;Sistema de control de emisiones evaporativas (EVAP)
+P0442;Fuga pequeña en el sistema EVAP
+P0446;Control de ventilación del sistema EVAP
+P0455;Fuga grande en el sistema EVAP (revisar tapa del tanque)
+P0456;Fuga muy pequeña en el sistema EVAP
+P0500;Sensor de velocidad del vehículo
+P0505;Sistema de control de ralentí
+P0506;Ralentí más bajo de lo esperado
+P0507;Ralentí más alto de lo esperado
+P0562;Voltaje del sistema bajo
+P0563;Voltaje del sistema alto
+P0670;Circuito del módulo de control de las bujías de precalentamiento
+P0700;Falla en el sistema de control de la transmisión (leer el módulo TCM)
+P0715;Sensor de velocidad de entrada / turbina de la transmisión
+P0720;Sensor de velocidad de salida de la transmisión
+P0740;Circuito del embrague del convertidor de torque
+P2002;Eficiencia del filtro de partículas diésel (DPF) por debajo del umbral (banco 1)
+P2463;Filtro de partículas diésel (DPF): acumulación excesiva de hollín
+U0100;Sin comunicación con el módulo del motor (ECM/PCM)
+U0101;Sin comunicación con el módulo de la transmisión (TCM)
+U0121;Sin comunicación con el módulo de frenos ABS
+U0140;Sin comunicación con el módulo de carrocería (BCM)
+U0155;Sin comunicación con el tablero de instrumentos

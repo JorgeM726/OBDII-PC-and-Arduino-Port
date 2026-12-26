@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ObdReader.Mobile.Presentation.ViewModels;assembly=ObdReader.Mobile.Presentation"
+             xmlns:s="clr-namespace:ObdReader.Mobile.Presentation.Services;assembly=ObdReader.Mobile.Presentation"
+             xmlns:views="clr-namespace:ObdReader.Mobile.Views"
+             x:Class="ObdReader.Mobile.Views.VehiclePage"
+             x:DataType="vm:VehicleViewModel"
+             Title="Vehículo">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <views:HeaderView Title="Vehículo" Session="{Binding Session}" />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,0" Spacing="12">
+                <Border Style="{StaticResource Card}" Padding="18">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Style="{StaticResource Hint}" Text="VIN" />
+                        <Label Style="{StaticResource Number}" FontSize="27" CharacterSpacing="0.5" LineBreakMode="WordWrap" Text="{Binding Vin}" />
+                        <Label Style="{StaticResource Hint}" Text="{Binding VinNote}" IsVisible="{Binding HasVinNote}" />
+                        <Button Style="{StaticResource SecondaryButton}" Margin="0,8,0,0" Text="Copiar" Command="{Binding CopyVinCommand}" IsVisible="{Binding HasVin}" SemanticProperties.Description="Copiar el VIN" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Padding="18">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Style="{StaticResource CardTitle}" Text="Contadores de la computadora" />
+                        <Label Style="{StaticResource Hint}" Text="{Binding FactsNote}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Facts}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:VehicleFact">
+                                    <VerticalStackLayout Padding="0,9,0,0" Spacing="2">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                            <Label Text="{Binding Name}" VerticalOptions="Center" />
+                                            <Label Grid.Column="1" Style="{StaticResource Strong}" Text="{Binding Value}" MaximumWidthRequest="150" LineBreakMode="WordWrap" HorizontalTextAlignment="End" />
+                                        </Grid>
+                                        <Label Style="{StaticResource Hint}" Text="{Binding Note}" IsVisible="{Binding HasNote}" />
+                                        <BoxView Style="{StaticResource Divider}" Margin="0,7,0,0" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Padding="18">
+                    <VerticalStackLayout Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Style="{StaticResource CardTitle}" Text="Monitores de emisiones" />
+                            <Label Grid.Column="1" Style="{StaticResource Hint}" FontSize="15" Text="{Binding MonitorCount}" VerticalOptions="End" />
+                        </Grid>
+                        <Label Style="{StaticResource Hint}" Text="{Binding MonitorSummary}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Monitors}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:MonitorRow">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,1" ColumnSpacing="12" Padding="0,9,0,0" RowSpacing="9">
+                                        <Label Text="{Binding Name}" />
+                                        <Label Grid.Column="1" Text="{Binding State}" FontFamily="BarlowSemiBold" TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsReady}" Value="True">
+                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                        <BoxView Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Divider}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Padding="18" Margin="0,0,0,8">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Style="{StaticResource CardTitle}" Text="Datos al momento de la falla" />
+                        <Label Style="{StaticResource Hint}" Text="Lo que la computadora guardó cuando apareció un código (freeze frame)." />
+                        <Label Text="{Binding FreezeFrameDtc}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding FreezeFrame}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FreezeRow">
+                                    <Grid ColumnDefinitions="*,Auto,44" RowDefinitions="*,1" ColumnSpacing="8" MinimumHeightRequest="42">
+                                        <Label Text="{Binding Name}" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Style="{StaticResource Number}" FontSize="21" Text="{Binding Value}" VerticalOptions="Center" MaximumWidthRequest="140" LineBreakMode="WordWrap" HorizontalTextAlignment="End" />
+                                        <Label Grid.Column="2" Style="{StaticResource Unit}" FontSize="14" Text="{Binding Unit}" VerticalOptions="Center" />
+                                        <BoxView Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Divider}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Button Style="{StaticResource SecondaryButton}" Margin="0,8,0,0" Text="Leer estos datos" Command="{Binding ReadFreezeFrameCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+        <views:FooterView Grid.Row="2" Session="{Binding Session}">
+            <Button Text="Leer la información" Command="{Binding ReadInfoCommand}" />
+        </views:FooterView>
+    </Grid>
+</ContentPage>

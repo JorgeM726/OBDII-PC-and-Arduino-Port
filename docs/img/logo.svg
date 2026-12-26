@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 72 72" role="img" aria-label="Lector OBD2">
+  <!-- El mismo dibujo de android/ObdReader.Android/Resources/AppIcon. -->
+  <rect width="72" height="72" rx="18" fill="#0B0B0C"/>
+  <path d="M15.5 23 H56.5 Q61 23 60 27.4 L56 45 Q55 49 51 49 H21 Q17 49 16 45 L12 27.4 Q11 23 15.5 23 Z" fill="none" stroke="#FF7A1A" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M20.5 36.5 H28 L32 29.5 L38 43.5 L41.5 36.5 H51.5" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

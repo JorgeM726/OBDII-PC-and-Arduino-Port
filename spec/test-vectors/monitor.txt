@@ -1,0 +1,5 @@
+# A B C D | MIL COUNT CI | monitores disponibles | monitores disponibles e incompletos
+82076504 | MIL=1 COUNT=2 CI=0 | AVAILABLE=Fallas de combustión (misfire), Sistema de combustible, Componentes integrales, Catalizador, Sistema evaporativo (EVAP), Sensor de oxígeno, Calentador del sensor de oxígeno | INCOMPLETE=Sistema evaporativo (EVAP)
+000FE940 | MIL=0 COUNT=0 CI=1 | AVAILABLE=Fallas de combustión (misfire), Sistema de combustible, Componentes integrales, Catalizador NMHC, Presión de sobrealimentación (turbo), Sensor de gases de escape, Filtro de partículas (DPF), EGR / VVT | INCOMPLETE=Filtro de partículas (DPF)
+00170000 | MIL=0 COUNT=0 CI=0 | AVAILABLE=Fallas de combustión (misfire), Sistema de combustible, Componentes integrales | INCOMPLETE=Fallas de combustión (misfire)
+85000000 | MIL=1 COUNT=5 CI=0 | AVAILABLE=- | INCOMPLETE=-

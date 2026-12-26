@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Permisos de docs/ANDROID.md §5. Los de WiFi llegan con el M4. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+	<application android:allowBackup="true" android:dataExtractionRules="@xml/data_extraction_rules" android:fullBackupContent="@xml/backup_rules" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true">
+		<!-- Android Auto (docs/ANDROID.md §10.1) -->
+		<meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
+		<meta-data android:name="androidx.car.app.minCarApiLevel" android:value="1" />
+	</application>
+	<uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
+	<uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />
+	<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+	<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+	<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+	<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+	<!-- En Android 11 o anterior, para buscar adaptadores. En todos, para guardar la ruta: se pide solo si el usuario la enciende. -->
+	<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+	<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+	<!-- Solo para descargar el precio del combustible (Combustible → Actualizar el precio). No se envía ningún dato. -->
+	<uses-permission android:name="android.permission.INTERNET" />
+	<!-- Seguir leyendo con el teléfono bloqueado o con Android Auto -->
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+	<uses-permission android:name="android.permission.WAKE_LOCK" />
+	<!-- Opcionales: sin Bluetooth, la app sigue sirviendo con los simuladores. -->
+	<uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+	<uses-feature android:name="android.hardware.location" android:required="false" />
+	<uses-feature android:name="android.hardware.location.gps" android:required="false" />
+</manifest>

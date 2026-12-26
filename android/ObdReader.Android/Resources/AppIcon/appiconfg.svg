@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="456" viewBox="0 0 456 456">
+  <!-- El conector OBD con un pulso: revisar el vehículo. Dibujo propio. Android recorta un tercio del borde. -->
+  <path d="M 141.4 173.1 H 314.6 Q 333.6 173.1 329.3 191.7 L 312.4 266 Q 308.2 282.9 291.3 282.9 H 164.7 Q 147.8 282.9 143.6 266 L 126.7 191.7 Q 122.4 173.1 141.4 173.1 Z" fill="none" stroke="#FF7A1A" stroke-width="19.0" stroke-linejoin="round"/>
+  <path d="M 162.6 230.1 H 194.2 L 211.1 200.6 L 236.4 259.7 L 251.2 230.1 H 293.4" fill="none" stroke="#FFFFFF" stroke-width="16.0" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

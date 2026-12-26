@@ -1,0 +1,8 @@
+# respuesta ATDPN | protocolo
+A6 | 6
+6 | 6
+A3 | 3
+A0 | 0
+A | 0
+9 | 9
+ | 0

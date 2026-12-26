@@ -1,0 +1,38 @@
+# relaciones 1ª a 5ª, RPM por km/h creíbles en la directa: 4.008 2.301 1.427 1 0.745, 26 a 33 (caja de 5 de la D-Max 2.5)
+# RPM por km/h ya aprendidas en la directa ("-" = ninguna) | lecturas "segundos,RPM,km/h" separadas por " / " | marcha tras cada lectura (0 = no se sabe) | aprendido al final (spec §10.4)
+# sin aprender no se sabe la marcha; en 5ª a 90 km/h aprende en 4 s y desde la lectura siguiente la dice
+- | 0,1944,90 / 1,1944,90 / 2,1944,90 / 3,1944,90 / 4,1944,90 / 5,1944,90 / 6,1944,90 | 0 0 0 0 0 5 5 | 28.9933
+# también aprende en 3ª
+- | 0,2586,60 / 1,2586,60 / 2,2586,60 / 3,2586,60 / 4,2586,60 / 5,2586,60 / 6,2586,60 | 0 0 0 0 0 3 3 | 30.2032
+# ya aprendido: cada marcha, y en el cambio una raya
+29 | 0,2325,20 / 1,2325,20 / 2,2336,35 / 3,2336,35 / 4,2276,55 / 5,2276,55 / 6,2030,70 / 7,2030,70 / 8,1944,90 / 9,1944,90 | 0 1 0 2 0 3 0 4 0 5 | 28.9997
+# hasta 10 % de diferencia se acepta
+29 | 0,1884,80 / 1,1884,80 / 2,1953.1,80 / 3,1953.1,80 | 0 5 0 0 | 29.0000
+# despacio, o en ralentí rodando en neutral, no se sabe
+29 | 0,1700,14 / 1,1700,14 / 2,780,36 / 3,780,36 | 0 0 0 0 | 29.0000
+# un hueco de más de 5 s empieza de nuevo
+29 | 0,2030,70 / 1,2030,70 / 8,2030,70 / 9,2030,70 | 0 4 0 4 | 29.0000
+# acelerando en una marcha también se reconoce
+29 | 0,1655.3,40 / 1,1820.9,44 / 2,1986.4,48 / 3,2151.9,52 / 4,2317.4,56 | 0 3 3 3 3 | 29.0000
+# lo aprendido se corrige poco a poco: un quinto de la diferencia cada vez
+29 | 0,2200,80 / 1,2200,80 / 2,2200,80 / 3,2200,80 / 4,2200,80 / 5,2200,80 | 0 4 4 4 4 4 | 28.7000
+# a menos de 40 km/h no aprende
+- | 0,2336,35 / 1,2336,35 / 2,2336,35 / 3,2336,35 / 4,2336,35 / 5,2336,35 / 6,2336,35 / 7,2336,35 | 0 0 0 0 0 0 0 0 | -
+# revoluciones que no corresponden a ninguna marcha no enseñan nada
+- | 0,3000,85 / 1,3000,85 / 2,3000,85 / 3,3000,85 / 4,3000,85 / 5,3000,85 / 6,3000,85 / 7,3000,85 | 0 0 0 0 0 0 0 0 | -
+# una lectura repetida se ignora; si el tiempo retrocede, empieza de nuevo
+29 | 0,2030,70 / 1,2030,70 / 1,2030,70 / 2,2030,70 / 0,2030,70 / 1,2030,70 | 0 4 4 4 0 4 | 29
+# se aprende con lecturas que difieren 2.9 %
+- | 0,2030,70 / 1,2088,70 / 2,2030,70 / 3,2088,70 / 4,2030,70 / 5,2088,70 | 0 0 0 0 0 4 | 29.3314
+# y no con 3.2 %
+- | 0,2030,70 / 1,2095,70 / 2,2030,70 / 3,2095,70 / 4,2030,70 / 5,2095,70 / 6,2030,70 | 0 0 0 0 0 0 0 | -
+# 3.9 s no bastan, aunque haya cinco lecturas
+- | 0,2030,70 / 1,2030,70 / 2,2030,70 / 3,2030,70 / 3.9,2030,70 / 4,2030,70 / 5,2030,70 | 0 0 0 0 0 0 4 | 29.0000
+# 4 s no bastan si solo hay cuatro lecturas
+- | 0,2030,70 / 2,2030,70 / 3,2030,70 / 4.5,2030,70 / 5,2030,70 / 6,2030,70 | 0 0 0 0 0 4 | 29.0000
+# 899 RPM no enseñan ni dicen la marcha; 900 sí
+- | 0,899,41 / 1,899,41 / 2,899,41 / 3,899,41 / 4,899,41 / 5,899,41 / 6,899,41 / 7,900,41 / 8,900,41 / 9,900,41 / 10,900,41 / 11,900,41 / 12,900,41 / 13,900,41 | 0 0 0 0 0 0 0 0 0 0 0 0 5 5 | 29.4647
+# a 39 km/h no aprende; a 40 sí
+- | 0,1131,39 / 1,1131,39 / 2,1131,39 / 3,1131,39 / 4,1131,39 / 5,1131,39 / 6,1160,40 / 7,1160,40 / 8,1160,40 / 9,1160,40 / 10,1160,40 / 11,1160,40 / 12,1160,40 | 0 0 0 0 0 0 0 0 0 0 0 4 4 | 29.0000
+# un hueco de 5 s no interrumpe; uno de 5.1 sí
+29 | 0,2030,70 / 5,2030,70 / 10.1,2030,70 / 11,2030,70 | 0 4 0 4 | 29.0000

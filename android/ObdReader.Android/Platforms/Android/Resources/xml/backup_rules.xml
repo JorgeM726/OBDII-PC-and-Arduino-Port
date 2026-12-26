@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo mismo que data_extraction_rules.xml, para Android 11 o anterior. -->
+<full-backup-content>
+	<exclude domain="file" path="rutas.db" />
+	<exclude domain="file" path="rutas.db-wal" />
+	<exclude domain="file" path="rutas.db-shm" />
+</full-backup-content>

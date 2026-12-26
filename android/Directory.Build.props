@@ -1,0 +1,29 @@
+<Project>
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <!--
+    Equipo de desarrollo (Windows): las herramientas viven en C:\Tools, igual que en verify.ps1 y android-debug.ps1.
+    El perfil de usuario tiene una "ñ" en la ruta y algunas herramientas de Android fallan con ella, así que el caché
+    de NuGet también va ahí. En otros equipos y en Linux mandan ANDROID_HOME, JAVA_HOME y NUGET_PACKAGES.
+  -->
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == '' and '$(ANDROID_HOME)' == '' and Exists('C:\Tools\android')">C:\Tools\android</AndroidSdkDirectory>
+    <JavaSdkDirectory Condition="'$(JavaSdkDirectory)' == '' and '$(JAVA_HOME)' == '' and Exists('C:\Tools\jdk-17')">C:\Tools\jdk-17</JavaSdkDirectory>
+    <RestorePackagesPath Condition="'$(NUGET_PACKAGES)' == '' and Exists('C:\Tools\nuget')">C:\Tools\nuget</RestorePackagesPath>
+  </PropertyGroup>
+
+  <!--
+    aapt2 (Android) no puede empacar archivos de una ruta con "ñ" o acentos: falla con APT2265 en cuanto la app lleva fuentes o
+    recursos sueltos. En ese caso los archivos intermedios de la app van a C:\Tools\_build. El APK sigue quedando en bin/.
+  -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'ObdReader.Android' and Exists('C:\Tools') and $([System.Text.RegularExpressions.Regex]::IsMatch('$(MSBuildProjectDirectory)', '[^\x00-\x7F]'))">
+    <BaseIntermediateOutputPath>C:\Tools\_build\android-obj-$([MSBuild]::StableStringHash('$(MSBuildProjectDirectory)'))\</BaseIntermediateOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+</Project>

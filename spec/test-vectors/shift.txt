@@ -1,0 +1,27 @@
+# lecturas `segundos,RPM,carga %,marcha` (y °C del refrigerante si se sabe) separadas por " / " | flecha tras cada lectura: S sube, B baja, - nada
+# Subir: en 5ª quedaría a 1415 rpm con 59 % de carga. Sale a los 2 s
+0,1900,40,4 / 1,1900,40,4 / 2,1900,40,4 / 3,1900,40,4 | - - S S
+0,1900,40,4 / 0.5,1900,40,4 / 1,1900,40,4 / 1.5,1900,40,4 / 2,1900,40,4 | - - - - S
+# Frenando con el motor no conviene; con más carga, en la siguiente iría ahogado; a menos RPM quedaría demasiado lento
+0,1900,5,4 / 1,1900,5,4 / 2,1900,5,4 / 3,1900,5,4 | - - - -
+0,1900,60,4 / 1,1900,60,4 / 2,1900,60,4 / 3,1900,60,4 | - - - -
+0,1600,30,4 / 1,1600,30,4 / 2,1600,30,4 / 3,1600,30,4 | - - - -
+# Motor frío: pide 250 rpm más
+0,1900,40,4,40 / 1,1900,40,4,40 / 2,1900,40,4,40 | - - -
+0,2050,40,4,40 / 1,2050,40,4,40 / 2,2050,40,4,40 | - - S
+0,1900,40,4,60 / 1,1900,40,4,60 / 2,1900,40,4,60 | - - S
+# Bajar: ahogado en 5ª, como en una subida real de la D-Max
+0,1300,85,5 / 1,1310,86,5 / 2,1320,85,5 | - - B
+0,1300,75,5 / 1,1300,75,5 / 2,1300,75,5 | - - -
+0,1400,90,5 / 1,1400,90,5 / 2,1400,90,5 | - - -
+# En la última no hay a dónde subir, en 1ª no hay a dónde bajar, y sin marcha no se sabe
+0,2500,30,5 / 1,2500,30,5 / 2,2500,30,5 | - - -
+0,1200,90,1 / 1,1200,90,1 / 2,1200,90,1 | - - -
+0,1900,40,0 / 1,1900,40,0 / 2,1900,40,0 | - - -
+# No parpadea: dura 2 s aunque ya no se cumpla. Al cambiar de marcha se quita en el acto
+0,1900,40,4 / 1,1900,40,4 / 2,1900,40,4 / 3,1900,5,4 / 4,1900,5,4 | - - S S -
+0,1900,40,4 / 1,1900,40,4 / 2,1900,40,4 / 3,1415,60,5 / 4,1415,60,5 / 5,1415,60,5 | - - S - - -
+0,1900,40,4 / 1,1900,40,4 / 2,1900,40,4 / 3,1800,0,0 | - - S -
+# Un instante suelto no cuenta, y tras un hueco se empieza de nuevo
+0,1900,40,4 / 1,1900,5,4 / 2,1900,40,4 / 3,1900,40,4 / 4,1900,40,4 | - - - - S
+0,1900,40,4 / 1,1900,40,4 / 2,1900,40,4 / 10,1900,40,4 / 11,1900,40,4 / 12,1900,40,4 | - - S - - S

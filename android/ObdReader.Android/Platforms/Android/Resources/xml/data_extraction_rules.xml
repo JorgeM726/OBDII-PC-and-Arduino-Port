@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Por dónde fue el usuario no va al respaldo de Google. Al pasar a otro teléfono directamente, sí. -->
+<data-extraction-rules>
+	<cloud-backup>
+		<exclude domain="file" path="rutas.db" />
+		<exclude domain="file" path="rutas.db-wal" />
+		<exclude domain="file" path="rutas.db-shm" />
+	</cloud-backup>
+</data-extraction-rules>

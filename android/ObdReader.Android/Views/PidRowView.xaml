@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Un parámetro de la lista: nombre, valor y unidad. Al elegir, con su casilla. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:p="clr-namespace:ObdReader.Mobile.Presentation;assembly=ObdReader.Mobile.Presentation"
+             xmlns:vm="clr-namespace:ObdReader.Mobile.Presentation.ViewModels;assembly=ObdReader.Mobile.Presentation"
+             xmlns:views="clr-namespace:ObdReader.Mobile.Views"
+             x:Class="ObdReader.Mobile.Views.PidRowView"
+             x:Name="Root"
+             x:DataType="vm:LivePidRow">
+    <Grid ColumnDefinitions="Auto,*,Auto,44" RowDefinitions="*,1" ColumnSpacing="8" MinimumHeightRequest="42">
+        <CheckBox IsChecked="{Binding Selected}" SemanticProperties.Description="{Binding Name}" IsVisible="{Binding IsChoosing, Source={x:Reference Root}, x:DataType=views:PidRowView}" />
+        <Label Grid.Column="1" Text="{Binding Name}" VerticalOptions="Center" />
+        <Label Grid.Column="2" Style="{StaticResource Number}" FontSize="21" Text="{Binding Value}" VerticalOptions="Center" MaximumWidthRequest="170" LineBreakMode="WordWrap" HorizontalTextAlignment="End">
+            <Label.Triggers>
+                <DataTrigger TargetType="Label" Binding="{Binding IsStale, Source={x:Reference Root}, x:DataType=views:PidRowView}" Value="True">
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource HintLight}, Dark={StaticResource HintDark}}" />
+                </DataTrigger>
+            </Label.Triggers>
+        </Label>
+        <Label Grid.Column="3" Style="{StaticResource Unit}" FontSize="14" Text="{Binding Unit}" VerticalOptions="Center">
+            <Label.Triggers>
+                <DataTrigger TargetType="Label" Binding="{Binding IsStale, Source={x:Reference Root}, x:DataType=views:PidRowView}" Value="True">
+                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource HintLight}, Dark={StaticResource HintDark}}" />
+                </DataTrigger>
+            </Label.Triggers>
+        </Label>
+        <BoxView Grid.Row="1" Grid.ColumnSpan="4" Style="{StaticResource Divider}" />
+    </Grid>
+</ContentView>

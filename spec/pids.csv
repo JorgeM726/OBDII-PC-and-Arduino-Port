@@ -1,0 +1,70 @@
+pid;name;unit;decimals
+01;Estado de monitores y luz MIL;;-1
+02;Código que guardó el freeze frame;;-1
+03;Estado del sistema de combustible;;-1
+04;Carga calculada del motor;%;1
+05;Temperatura del refrigerante;°C;0
+06;Ajuste de combustible a corto plazo – banco 1;%;1
+07;Ajuste de combustible a largo plazo – banco 1;%;1
+08;Ajuste de combustible a corto plazo – banco 2;%;1
+09;Ajuste de combustible a largo plazo – banco 2;%;1
+0A;Presión de combustible;kPa;0
+0B;Presión absoluta del múltiple (MAP);kPa;0
+0C;RPM del motor;rpm;0
+0D;Velocidad del vehículo;km/h;0
+0E;Avance de encendido;° antes de PMS;1
+0F;Temperatura del aire de admisión;°C;0
+10;Flujo de aire (MAF);g/s;2
+11;Posición del acelerador;%;1
+12;Aire secundario comandado;;-1
+13;Sensores de oxígeno presentes;;-1
+14;Voltaje del sensor de oxígeno (banco 1, sensor 1);V;3
+15;Voltaje del sensor de oxígeno (banco 1, sensor 2);V;3
+16;Voltaje del sensor de oxígeno (banco 1, sensor 3);V;3
+17;Voltaje del sensor de oxígeno (banco 1, sensor 4);V;3
+18;Voltaje del sensor de oxígeno (banco 2, sensor 1);V;3
+19;Voltaje del sensor de oxígeno (banco 2, sensor 2);V;3
+1A;Voltaje del sensor de oxígeno (banco 2, sensor 3);V;3
+1B;Voltaje del sensor de oxígeno (banco 2, sensor 4);V;3
+1C;Norma OBD del vehículo;;-1
+1F;Tiempo desde el arranque;s;0
+21;Distancia recorrida con la MIL encendida;km;0
+22;Presión del riel de combustible (relativa);kPa;1
+23;Presión del riel de combustible (manométrica);kPa;0
+2C;EGR comandado;%;1
+2D;Error de EGR;%;1
+2E;Purga evaporativa comandada;%;1
+2F;Nivel de combustible;%;1
+30;Calentamientos desde que se borraron los códigos;;0
+31;Distancia desde que se borraron los códigos;km;0
+32;Presión de vapor del sistema EVAP;Pa;1
+33;Presión barométrica;kPa;0
+3C;Temperatura del catalizador (banco 1, sensor 1);°C;0
+3D;Temperatura del catalizador (banco 2, sensor 1);°C;0
+3E;Temperatura del catalizador (banco 1, sensor 2);°C;0
+3F;Temperatura del catalizador (banco 2, sensor 2);°C;0
+42;Voltaje del módulo de control;V;2
+43;Carga absoluta del motor;%;1
+44;Relación aire/combustible comandada;λ;3
+45;Posición relativa del acelerador;%;1
+46;Temperatura ambiente;°C;0
+47;Posición absoluta del acelerador B;%;1
+48;Posición absoluta del acelerador C;%;1
+49;Posición del pedal del acelerador D;%;1
+4A;Posición del pedal del acelerador E;%;1
+4B;Posición del pedal del acelerador F;%;1
+4C;Actuador del acelerador comandado;%;1
+4D;Tiempo con la MIL encendida;min;0
+4E;Tiempo desde que se borraron los códigos;min;0
+51;Tipo de combustible;;-1
+52;Porcentaje de etanol;%;1
+59;Presión absoluta del riel de combustible;kPa;0
+5A;Posición relativa del pedal;%;1
+5B;Carga restante de la batería híbrida;%;1
+5C;Temperatura del aceite del motor;°C;0
+5D;Momento de inyección;°;2
+5E;Consumo de combustible;L/h;2
+61;Torque solicitado por el conductor;%;0
+62;Torque real del motor;%;0
+63;Torque de referencia del motor;N·m;0
+A6;Odómetro;km;1

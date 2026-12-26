@@ -1,0 +1,71 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-android</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <!-- No "ObdReader.Android": ese espacio de nombres taparía al global Android.* de la plataforma. -->
+    <RootNamespace>ObdReader.Mobile</RootNamespace>
+
+    <ApplicationTitle>Lector OBD2</ApplicationTitle>
+    <ApplicationId>io.github.jorgem726.obdreader</ApplicationId>
+    <ApplicationDisplayVersion>0.11.0</ApplicationDisplayVersion>
+    <ApplicationVersion>12</ApplicationVersion>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <!-- Solo el procesador de los teléfonos de hoy: el APK pesa y tarda la mitad. Para un emulador de PC: -p:RuntimeIdentifier=android-x64. -->
+    <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+
+    <!-- El XAML se convierte en C# al compilar, también en Depuración: si no, un error de XAML solo aparece al abrir la app. -->
+    <MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+    <!-- El APK de depuración se instala con adb (tools/android-debug.ps1) o se descarga: debe traer los ensamblados dentro. -->
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <!-- No activar AndroidUseAssemblyStore en Depuración: compila más rápido, pero la app se cierra al abrir (visto en un S23, SDK 10.0.404). -->
+  </PropertyGroup>
+
+  <!-- La descarga pública. La llave y su contraseña llegan por variables de entorno desde tools/android-release.ps1: nunca van en el repo. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <AndroidPackageFormats>apk</AndroidPackageFormats>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(OBDREADER_KEYSTORE)' != ''">
+    <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyStore>$(OBDREADER_KEYSTORE)</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>obdreader</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>env:OBDREADER_KEYSTORE_PASS</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>env:OBDREADER_KEYSTORE_PASS</AndroidSigningKeyPass>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Al compilar solo se mira la fecha de appicon.svg: si cambia únicamente el dibujo (appiconfg.svg), hay que tocarlo también o sale el ícono viejo. -->
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0B0B0C" />
+    <!-- Barlow, licencia OFL 1.1 (Resources/Fonts/OFL.txt). -->
+    <MauiFont Include="Resources\Fonts\*.ttf" />
+    <!-- La licencia pide que el texto viaje con las fuentes, también dentro del APK. -->
+    <MauiAsset Include="Resources\Fonts\OFL.txt" LogicalName="Barlow-OFL.txt" />
+    <!-- Lo mismo piden la GPL, la MIT y la Apache-2.0. -->
+    <MauiAsset Include="..\..\LICENSE" LogicalName="GPL-3.0.txt" />
+    <MauiAsset Include="Resources\Avisos\terceros.txt" LogicalName="Avisos-de-terceros.txt" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0B0B0C" BaseSize="128,128" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <!-- Android Auto. 1.7.0.1 es la que pide las mismas versiones de AndroidX que MAUI 10.0.110. -->
+    <PackageReference Include="Xamarin.AndroidX.Car.App.App" Version="1.7.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ObdReader.Mobile.Presentation\ObdReader.Mobile.Presentation.csproj" />
+  </ItemGroup>
+
+  <!--
+    El SDK 10.0.404 (Android 36.1.118), al actualizar un APK que ya existe, borra los archivos que vienen dentro de las bibliotecas; en la compilación
+    siguiente los vuelve a poner. Sin car-app-api.level, el radio dice que la app no responde. Por eso se empaca siempre desde cero, y solo cuando toca
+    empacar: mismas entradas y salidas que _BuildApkEmbed. verify.ps1 revisa que el archivo esté.
+  -->
+  <Target Name="PackFromScratch" BeforeTargets="_BuildApkEmbed" Inputs="$(_BuildApkEmbedInputs)" Outputs="$(ApkFileIntermediate)">
+    <Delete Files="$(ApkFileIntermediate)" />
+  </Target>
+
+</Project>

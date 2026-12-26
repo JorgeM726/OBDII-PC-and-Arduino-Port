@@ -1,0 +1,20 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+TestResults/
+dist/
+*.log
+.adb-device
+.debug/
+
+# Llaves y secretos: nunca en el repo (docs/ANDROID.md §7)
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+local.properties
+.env*

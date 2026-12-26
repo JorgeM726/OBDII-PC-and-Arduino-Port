@@ -1,0 +1,7 @@
+# id de la variante | secuencia completa de comandos (ATSP base + comandos) o - si no existe
+can11-500-7e0 | ATSP6 ATSH7E0
+can29-250-da10f1 | ATSP9 ATCP18 ATSHDA10F1
+kwp-fast-8110f1 | ATSP5 ATSH8110F1 ATWM8110F13E
+kwp-slow-48-iia13 | ATSP4 ATIB48 ATIIA13
+iso-686af1 | ATSP3 ATSH686AF1
+no-existe | -

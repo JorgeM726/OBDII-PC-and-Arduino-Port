@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ObdReader.Mobile.Presentation.ViewModels;assembly=ObdReader.Mobile.Presentation"
+             xmlns:s="clr-namespace:ObdReader.Mobile.Presentation.Services;assembly=ObdReader.Mobile.Presentation"
+             xmlns:views="clr-namespace:ObdReader.Mobile.Views"
+             x:Class="ObdReader.Mobile.Views.ConnectionPage"
+             x:DataType="vm:ConnectionViewModel"
+             Title="Conexión">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <views:HeaderView Title="Conexión" Session="{Binding Session}" />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,0" Spacing="12">
+                <Border Style="{StaticResource Card}" Padding="20" IsVisible="{Binding Session.IsConnected}">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Style="{StaticResource Hint}" Text="Adaptador" />
+                        <Label Style="{StaticResource Number}" FontSize="34" Text="{Binding Session.AdapterName}" LineBreakMode="TailTruncation" />
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="0,10,0,0">
+                            <Label Style="{StaticResource Hint}" FontSize="15" Text="Versión" />
+                            <Label Grid.Column="1" Style="{StaticResource Strong}" Text="{Binding Session.AdapterVersion}" HorizontalTextAlignment="End" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="0,8,0,0">
+                            <Label Style="{StaticResource Hint}" FontSize="15" Text="Protocolo" />
+                            <Label Grid.Column="1" Style="{StaticResource Strong}" Text="{Binding Session.Protocol}" HorizontalTextAlignment="End" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="0,8,0,0">
+                            <Label Style="{StaticResource Hint}" FontSize="15" Text="Batería" />
+                            <Label Grid.Column="1" Style="{StaticResource Strong}" Text="{Binding Session.Voltage}" HorizontalTextAlignment="End" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- También sin conexión: puede ser la razón de que no conectara. -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding Session.HasUnsupported}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Style="{StaticResource Strong}" Text="Comandos que el adaptador no soporta" />
+                        <Label Text="{Binding Session.Unsupported}" />
+                        <Label Style="{StaticResource Hint}" Text="Si son varios, suele ser un clon barato: puede servir para leer códigos y fallar en otras cosas." />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Padding="16,12" IsVisible="{Binding NeedsDevice}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.shield}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="Solo lectura: la app no cambia nada en el auto." VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource Card}" IsVisible="{Binding NeedsDevice}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Style="{StaticResource Strong}" Text="Conectar al abrir la app" />
+                            <Label Style="{StaticResource Hint}" Text="Con el último adaptador que funcionó" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding ConnectOnOpen}" SemanticProperties.Description="Conectar al abrir la app" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,0" MinimumHeightRequest="56">
+                            <Label Style="{StaticResource Strong}" Text="Tipo de conexión" VerticalOptions="Center" />
+                            <Picker Grid.Column="1" Title="Tipo de conexión" ItemsSource="{Binding Connections}" ItemDisplayBinding="{Binding Name, x:DataType=vm:ConnectionOption}"
+                                    SelectedItem="{Binding SelectedConnection}" IsEnabled="{Binding Session.CanConnect}" />
+                            <Path Grid.Column="2" Style="{StaticResource Chevron}" IsVisible="{Binding Session.CanConnect}" />
+                            <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnRowTapped" /></Grid.GestureRecognizers>
+                        </Grid>
+                        <BoxView Style="{StaticResource Divider}" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,0" MinimumHeightRequest="56" IsVisible="{Binding NeedsDevice}">
+                            <Label Style="{StaticResource Strong}" Text="Adaptador" VerticalOptions="Center" />
+                            <Picker Grid.Column="1" Title="Elige tu adaptador" ItemsSource="{Binding Devices}" ItemDisplayBinding="{Binding Display, x:DataType=s:BluetoothDeviceInfo}"
+                                    SelectedItem="{Binding SelectedDevice}" IsEnabled="{Binding Session.CanConnect}" />
+                            <Path Grid.Column="2" Style="{StaticResource Chevron}" IsVisible="{Binding Session.CanConnect}" />
+                            <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnRowTapped" /></Grid.GestureRecognizers>
+                        </Grid>
+                        <BoxView Style="{StaticResource Divider}" IsVisible="{Binding NeedsDevice}" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,0" MinimumHeightRequest="56" IsVisible="{Binding NeedsDevice}">
+                            <Label Style="{StaticResource Strong}" Text="Método" VerticalOptions="Center" />
+                            <Picker Grid.Column="1" Title="Método de conexión" ItemsSource="{Binding Methods}" ItemDisplayBinding="{Binding Name, x:DataType=vm:BluetoothMethodOption}"
+                                    SelectedItem="{Binding SelectedMethod}" IsEnabled="{Binding Session.CanConnect}" />
+                            <Path Grid.Column="2" Style="{StaticResource Chevron}" IsVisible="{Binding Session.CanConnect}" />
+                            <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnRowTapped" /></Grid.GestureRecognizers>
+                        </Grid>
+                        <BoxView Style="{StaticResource Divider}" IsVisible="{Binding NeedsDevice}" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,0" MinimumHeightRequest="56">
+                            <Label Style="{StaticResource Strong}" Text="Protocolo" VerticalOptions="Center" />
+                            <Picker Grid.Column="1" Title="Protocolo del vehículo" ItemsSource="{Binding Protocols}" ItemDisplayBinding="{Binding Name, x:DataType=vm:ProtocolOption}"
+                                    SelectedItem="{Binding SelectedProtocol}" IsEnabled="{Binding Session.CanConnect}" />
+                            <Path Grid.Column="2" Style="{StaticResource Chevron}" IsVisible="{Binding Session.CanConnect}" />
+                            <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnRowTapped" /></Grid.GestureRecognizers>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding NeedsDevice}">
+                    <Button Style="{StaticResource SecondaryButton}" Text="Emparejados" Padding="4,0" SemanticProperties.Description="Ver adaptadores emparejados" Command="{Binding ShowPairedCommand}" />
+                    <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Text="Buscar otros" Padding="4,0" Command="{Binding SearchCommand}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding SearchCommand.IsRunning}" Value="True">
+                                <Setter Property="Text" Value="Detener" />
+                                <Setter Property="Command" Value="{Binding SearchCancelCommand}" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+
+                <Label Style="{StaticResource Hint}" Margin="4,0" IsVisible="{Binding NeedsDevice}"
+                       Text="Empareja primero el adaptador en los ajustes de Bluetooth del teléfono (PIN 1234 o 0000). La primera vez, Android pide permiso para usar dispositivos cercanos." />
+                <Label Style="{StaticResource Hint}" Margin="4,0,4,8"
+                       Text="Deja el protocolo en Automático. Si el vehículo no responde (frecuente en Suzuki y otros con K-line), usa Búsqueda profunda: lo que encuentre queda elegido para la próxima vez." />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <views:FooterView Grid.Row="2" Session="{Binding Session}" KeepsAction="True">
+            <Grid>
+                <Button Text="Conectar" Command="{Binding ConnectCommand}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding Session.IsConnected}" Value="True">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Button" Binding="{Binding Session.CanReconnect}" Value="True">
+                            <Setter Property="Style" Value="{StaticResource SecondaryButton}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Button Style="{StaticResource SecondaryButton}" MinimumHeightRequest="56" Text="Desconectar" Command="{Binding DisconnectCommand}" IsVisible="{Binding Session.IsConnected}" />
+            </Grid>
+        </views:FooterView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,143 @@
+# comando (admite \r \n) | en cualquier momento (terminal incluida) | lo que el núcleo envía por su cuenta
+# SI = se puede enviar en modo de solo lectura. NO = se rechaza sin enviarlo (spec §2b)
+# Lectura OBD (SAE J1979), con la cantidad exacta de bytes
+0100 | SI | SI
+010C | SI | SI
+01 0c | SI | SI
+010C0D050B0F11 | SI | SI
+01 0C 0D 05 0B 0F 11 | SI | SI
+020200 | SI | SI
+03 | SI | SI
+0501 | SI | SI
+050101 | SI | SI
+0600 | SI | SI
+07 | SI | SI
+0902 | SI | SI
+0A | SI | SI
+0a | SI | SI
+# Lectura incompleta o con bytes de más
+01 | NO | NO
+02 | NO | NO
+0202 | NO | NO
+05 | NO | NO
+06 | NO | NO
+09 | NO | NO
+0304 | NO | NO
+0704 | NO | NO
+0A04 | NO | NO
+090201 | NO | NO
+010C0D050B0F1121 | NO | NO
+# Un dígito suelto al final es un límite de respuestas, y al principio corre los demás
+010C1 | NO | NO
+111 | NO | NO
+146 | NO | NO
+4 | NO | NO
+040 | NO | NO
+# Borra códigos, activa sistemas o es de otro protocolo
+04 | NO | NO
+0 4 | NO | NO
+04 00 | NO | NO
+0401 | NO | NO
+08 | NO | NO
+0801 | NO | NO
+00 | NO | NO
+0B | NO | NO
+1001 | NO | NO
+1003 | NO | NO
+11 | NO | NO
+1101 | NO | NO
+14 | NO | NO
+14FFFFFF | NO | NO
+1902FF | NO | NO
+22F190 | NO | NO
+2701 | NO | NO
+2E F1 90 00 | NO | NO
+2F0101 | NO | NO
+31010203 | NO | NO
+3B00 | NO | NO
+3E00 | NO | NO
+85 | NO | NO
+C3 | NO | NO
+# Consultas al adaptador
+ATI | SI | SI
+at i | SI | SI
+AT@1 | SI | SI
+ATRV | SI | SI
+ATDP | SI | SI
+ATDPN | SI | SI
+ATKW | SI | SI
+ATCS | SI | SI
+ATIGN | SI | SI
+ATPPS | SI | SI
+# Configuración: solo la envía el núcleo
+ATZ | NO | SI
+at z | NO | SI
+ATD | NO | SI
+ATPC | NO | SI
+ATE0 | NO | SI
+ATL0 | NO | SI
+ATS1 | NO | SI
+ATH1 | NO | SI
+ATAT1 | NO | SI
+ATCAF1 | NO | SI
+ATAT0 | NO | SI
+ATSTFF | NO | SI
+ATST32 | NO | SI
+ATST00 | NO | NO
+ATAT2 | NO | NO
+ATSP0 | NO | SI
+ATSP9 | NO | SI
+# Variantes de spec/protocol-variants.csv: solo con sus valores exactos
+ATSH7E0 | NO | SI
+ATSH8110F1 | NO | SI
+AT SH 81 10 F1 | NO | SI
+ATWM8110F13E | NO | SI
+ATCP18 | NO | SI
+ATIB96 | NO | SI
+ATIIA13 | NO | SI
+ATSH123 | NO | NO
+ATSH7E1 | NO | NO
+ATWM8110F104 | NO | NO
+ATWM8110F114FF00 | NO | NO
+# Cambian lo que sale al bus, transmiten solos o quedan guardados en el adaptador
+ATCAF0 | NO | NO
+ATCEA01 | NO | NO
+ATFCSD300000 | NO | NO
+ATFCSH7E0 | NO | NO
+ATFCSM1 | NO | NO
+ATSW00 | NO | NO
+ATSI | NO | NO
+ATFI | NO | NO
+ATBI | NO | NO
+ATRTR | NO | NO
+ATMA | NO | NO
+ATWS | NO | NO
+ATH0 | NO | NO
+ATPP24SVFF | NO | NO
+ATPP24ON | NO | NO
+ATPPFFON | NO | NO
+AT@3TEXTO | NO | NO
+ATBRD23 | NO | NO
+ATLP | NO | NO
+ATSPA | NO | NO
+ATSPB | NO | NO
+ATTP6 | NO | NO
+STPX H:7E0, D:04 | NO | NO
+STP33 | NO | NO
+VTVERS | NO | NO
+# Intentos de colar un segundo comando, o nada
+0100\r04 | NO | NO
+0100\n04 | NO | NO
+\r04 | NO | NO
+ATI\r04 | NO | NO
+0100;04 | NO | NO
+0100>04 | NO | NO
+0100                                                     04 | NO | NO
+010C                          0D | SI | SI
+010C                           0D | NO | NO
+AT | NO | NO
+A | NO | NO
+01G0 | NO | NO
+HOLA | NO | NO
+0100é | NO | NO
+ | NO | NO

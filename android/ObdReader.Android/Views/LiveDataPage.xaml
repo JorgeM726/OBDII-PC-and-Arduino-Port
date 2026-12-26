@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:p="clr-namespace:ObdReader.Mobile.Presentation;assembly=ObdReader.Mobile.Presentation"
+             xmlns:vm="clr-namespace:ObdReader.Mobile.Presentation.ViewModels;assembly=ObdReader.Mobile.Presentation"
+             xmlns:views="clr-namespace:ObdReader.Mobile.Views"
+             x:Class="ObdReader.Mobile.Views.LiveDataPage"
+             x:DataType="vm:LiveDataViewModel"
+             Title="En vivo">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <DataTemplate x:Key="PlainCard" x:DataType="vm:LiveCard">
+                <Border Grid.Row="{Binding Row}" Grid.Column="{Binding Column}" Style="{StaticResource Card}" Padding="14,9">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding HasNote}" Value="True">
+                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource HintLight}, Dark={StaticResource HintDark}}" />
+                            <Setter Property="StrokeThickness" Value="1.5" />
+                            <Setter Property="StrokeDashArray" Value="3,3" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <VerticalStackLayout>
+                        <Label Style="{StaticResource Hint}" Text="{Binding Name}" LineBreakMode="WordWrap" MaxLines="2" />
+                        <Label Style="{StaticResource Hint}" Text="{Binding Note}" IsVisible="{Binding HasNote}" />
+                        <!-- Sin lectura en curso, los números se ven grises: ya no son de ahora. -->
+                        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="6">
+                            <Grid.Triggers>
+                                <DataTrigger TargetType="Grid" Binding="{Binding HasNote}" Value="True">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </DataTrigger>
+                            </Grid.Triggers>
+                            <Label FontAutoScalingEnabled="False" Style="{StaticResource Number}" FontSize="34" Text="{Binding Shown}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsStale, Source={RelativeSource AncestorType={x:Type vm:LiveDataViewModel}}, x:DataType=vm:LiveDataViewModel}" Value="True">
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource HintLight}, Dark={StaticResource HintDark}}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Label Grid.Column="1" VerticalOptions="End" Margin="0,0,0,5" LineBreakMode="TailTruncation" Style="{StaticResource Unit}" Text="{Binding Unit}">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsStale, Source={RelativeSource AncestorType={x:Type vm:LiveDataViewModel}}, x:DataType=vm:LiveDataViewModel}" Value="True">
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource HintLight}, Dark={StaticResource HintDark}}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <!-- En lo que deja libre el número, para que nunca lo tape. -->
+                            <views:ChartView Grid.Column="2" IsVisible="{Binding HasChart}" History="{Binding History}" Span="{Binding ChartSpan}" IsStale="{Binding IsStale, Source={RelativeSource AncestorType={x:Type vm:LiveDataViewModel}}, x:DataType=vm:LiveDataViewModel}" HeightRequest="30" VerticalOptions="Center" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </DataTemplate>
+
+            <!-- El consumo: naranja mientras se lee, gris cuando ya no es de ahora. Tocarla abre Combustible. -->
+            <DataTemplate x:Key="ConsumptionCard" x:DataType="vm:LiveCard">
+                <Border Grid.Row="{Binding Row}" Grid.Column="{Binding Column}" Style="{StaticResource Card}" Padding="14,9" BackgroundColor="{StaticResource Accent}" SemanticProperties.Hint="Toca para ver el precio y la calibración">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnFuelTapped" /></Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsStale, Source={RelativeSource AncestorType={x:Type vm:LiveDataViewModel}}, x:DataType=vm:LiveDataViewModel}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource HintDark}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <VerticalStackLayout>
+                        <Label Style="{StaticResource Strong}" FontSize="14" TextColor="{StaticResource OnAccent}" Text="{Binding Name}" />
+                        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="6">
+                            <Label Style="{StaticResource Number}" FontSize="34" FontAutoScalingEnabled="False" TextColor="{StaticResource OnAccent}" Text="{Binding Shown}" />
+                            <Label Grid.Column="1" Style="{StaticResource Strong}" TextColor="{StaticResource OnAccent}" Text="{Binding Unit}" VerticalOptions="End" Margin="0,0,0,5" LineBreakMode="TailTruncation" />
+                            <views:ChartView Grid.Column="2" History="{Binding History}" Span="{Binding ChartSpan}" LineColor="{StaticResource OnAccent}" HeightRequest="30" VerticalOptions="Center" />
+                        </Grid>
+                        <Label FontSize="13" TextColor="{StaticResource OnAccent}" Text="{Binding Fuel.CalibrationNote, Source={RelativeSource AncestorType={x:Type vm:LiveDataViewModel}}, x:DataType=vm:LiveDataViewModel}" />
+                    </VerticalStackLayout>
+                </Border>
+            </DataTemplate>
+            <views:CardTemplateSelector x:Key="Cards" Plain="{StaticResource PlainCard}" Consumption="{StaticResource ConsumptionCard}" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <views:HeaderView Title="En vivo" Session="{Binding Session}" />
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="20,0,20,12" Padding="4">
+            <FlexLayout BindableLayout.ItemsSource="{Binding Views}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LiveView">
+                        <Button Style="{StaticResource SegmentButton}" Text="{Binding Name}" FlexLayout.Grow="1" FlexLayout.Basis="0"
+                                Command="{Binding SelectViewCommand, Source={RelativeSource AncestorType={x:Type vm:LiveDataViewModel}}, x:DataType=vm:LiveDataViewModel}"
+                                CommandParameter="{Binding .}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                                    <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+                                    <Setter Property="SemanticProperties.Description" Value="{Binding Name, StringFormat='{0}, vista actual'}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+        </Border>
+
+        <!-- Relojes y tarjetas -->
+        <ScrollView Grid.Row="2" IsVisible="{Binding IsDashboard}">
+            <VerticalStackLayout Padding="20,0" Spacing="10">
+                <Border Style="{StaticResource Card}" Padding="10,12,10,4" IsVisible="{Binding SelectedView.HasGauges}">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <views:GaugeView Spec="{Binding SelectedView.First.Spec}" Value="{Binding SelectedView.First.Value}" Shown="{Binding SelectedView.First.Shown}" IsStale="{Binding IsStale}" />
+                        <views:GaugeView Grid.Column="1" Spec="{Binding SelectedView.Second.Spec}" Value="{Binding SelectedView.Second.Value}" Shown="{Binding SelectedView.Second.Shown}" IsStale="{Binding IsStale}" />
+                    </Grid>
+                </Border>
+                <!-- Resumen del viaje. Tocarlo abre Combustible, igual que la tarjeta del consumo. -->
+                <Border Style="{StaticResource Card}" BackgroundColor="{StaticResource Accent}" IsVisible="{Binding SelectedView.IsTrip}" SemanticProperties.Hint="Toca para ver el precio y la calibración">
+                    <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnFuelTapped" /></Border.GestureRecognizers>
+                    <!-- Por columnas: así TalkBack lee cada título con su valor. -->
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                        <VerticalStackLayout>
+                            <Label Style="{StaticResource Strong}" TextColor="{StaticResource OnAccent}" Text="Consumo promedio" />
+                            <HorizontalStackLayout Spacing="6">
+                                <Label Style="{StaticResource Number}" FontSize="58" FontAutoScalingEnabled="False" TextColor="{StaticResource OnAccent}" Text="{Binding TripAverage}" />
+                                <Label Style="{StaticResource Strong}" FontSize="20" TextColor="{StaticResource OnAccent}" Text="km/gal" VerticalOptions="End" Margin="0,0,0,10" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                        <Grid Grid.Column="1" RowDefinitions="Auto,*">
+                            <Label Style="{StaticResource Strong}" TextColor="{StaticResource OnAccent}" Text="Costo" HorizontalTextAlignment="End" />
+                            <Label Grid.Row="1" Style="{StaticResource Number}" FontSize="32" FontAutoScalingEnabled="False" TextColor="{StaticResource OnAccent}" Text="{Binding TripCost}" VerticalOptions="End" Margin="0,0,0,8" />
+                        </Grid>
+                        <Label Grid.Row="1" Grid.ColumnSpan="2" TextColor="{StaticResource OnAccent}" FontSize="14" Text="{Binding FuelNote}" />
+                    </Grid>
+                </Border>
+
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="10" BindableLayout.ItemsSource="{Binding SelectedView.Cards}"
+                      BindableLayout.ItemTemplateSelector="{StaticResource Cards}" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding SelectedView.IsTrip}">
+                    <Button Style="{StaticResource SecondaryButton}" Text="Viajes guardados" Clicked="OnTripsClicked" />
+                    <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Text="Empezar otro" SemanticProperties.Description="Empezar otro viaje" Command="{Binding NewTripCommand}" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Todos -->
+        <CollectionView Grid.Row="2" IsVisible="{Binding IsList}" ItemsSource="{Binding VisiblePids}" SelectionMode="None" Margin="20,0">
+            <CollectionView.Header>
+                <VerticalStackLayout Spacing="8" Padding="0,0,0,6">
+                    <Button Style="{StaticResource SecondaryButton}" Text="Elegir qué ver" Command="{Binding ToggleChoosingCommand}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsChoosing}" Value="True">
+                                <Setter Property="Text" Value="Listo" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8" IsVisible="{Binding IsChoosing}">
+                        <Button Style="{StaticResource SecondaryButton}" Padding="4,0" Text="Todos" SemanticProperties.Description="Marcar todos" Command="{Binding SelectAllCommand}" />
+                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Padding="4,0" Text="Ninguno" SemanticProperties.Description="Desmarcar todos" Command="{Binding SelectNoneCommand}" />
+                        <!-- Vuelve a preguntarle al vehículo, por si contestó a medias y faltan datos en la lista. -->
+                        <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Padding="4,0" Text="Actualizar" SemanticProperties.Description="Volver a consultar qué datos da el vehículo" Command="{Binding LoadPidsCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:LivePidRow">
+                    <views:PidRowView IsChoosing="{Binding IsChoosing, Source={RelativeSource AncestorType={x:Type vm:LiveDataViewModel}}, x:DataType=vm:LiveDataViewModel}"
+                                      IsStale="{Binding IsStale, Source={RelativeSource AncestorType={x:Type vm:LiveDataViewModel}}, x:DataType=vm:LiveDataViewModel}" />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <Label Style="{StaticResource Hint}" HorizontalTextAlignment="Center" Margin="24" Text="{Binding EmptyListHint}" />
+            </CollectionView.EmptyView>
+            <CollectionView.Footer>
+                <VerticalStackLayout>
+                    <VerticalStackLayout IsVisible="{Binding HasConstantPids}" Padding="0,12" Spacing="4">
+                        <Button Style="{StaticResource SecondaryButton}" Text="{Binding ConstantPids.Count, StringFormat='Siempre dan el mismo valor ({0})  ▾'}" Command="{Binding ToggleConstantPidsCommand}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding ShowsConstantPids}" Value="True">
+                                    <Setter Property="Text" Value="{Binding ConstantPids.Count, StringFormat='Siempre dan el mismo valor ({0})  ▴'}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <VerticalStackLayout IsVisible="{Binding ShowsConstantPids}" BindableLayout.ItemsSource="{Binding ConstantPids}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:LivePidRow">
+                                    <views:PidRowView IsStale="{Binding IsStale, Source={RelativeSource AncestorType={x:Type vm:LiveDataViewModel}}, x:DataType=vm:LiveDataViewModel}" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </CollectionView.Footer>
+        </CollectionView>
+
+        <views:FooterView Grid.Row="3" Session="{Binding Session}" OwnsReading="True">
+            <Grid>
+                <Button Text="▶  Iniciar" Command="{Binding StartCommand}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding Session.IsLiveRunning}" Value="True">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Button Text="■  Detener" Command="{Binding StopCommand}" IsVisible="{Binding Session.IsLiveRunning}" />
+            </Grid>
+        </views:FooterView>
+    </Grid>
+</ContentPage>

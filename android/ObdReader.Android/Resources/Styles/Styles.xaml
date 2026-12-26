@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Naranja con negro y blanco. El naranja lleva siempre texto negro encima; el rojo queda solo para fallas. -->
+    <Color x:Key="Accent">#FF7A1A</Color>
+    <Color x:Key="OnAccent">#140700</Color>
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#140700" />
+    <!-- Naranja para letras: en claro, más oscuro, para que se lea sobre blanco. -->
+    <Color x:Key="AccentTextLight">#A63E00</Color>
+    <Color x:Key="AccentTextDark">#FF8A33</Color>
+    <Color x:Key="UnitLight">#55555C</Color>
+    <Color x:Key="UnitDark">#FF9A4D</Color>
+    <Color x:Key="PageLight">#F3F3F4</Color>
+    <Color x:Key="PageDark">#0B0B0C</Color>
+    <Color x:Key="CardLight">#FFFFFF</Color>
+    <Color x:Key="CardDark">#19191B</Color>
+    <Color x:Key="ChipLight">#E2E2E6</Color>
+    <Color x:Key="ChipDark">#2A2A2D</Color>
+    <Color x:Key="LineLight">#D8D8DD</Color>
+    <Color x:Key="LineDark">#303034</Color>
+    <Color x:Key="TextLight">#111113</Color>
+    <Color x:Key="TextDark">#FFFFFF</Color>
+    <Color x:Key="HintLight">#55555C</Color>
+    <Color x:Key="HintDark">#B6B6BC</Color>
+    <Color x:Key="ArcLight">#F1DDCF</Color>
+    <Color x:Key="ArcDark">#4D2A14</Color>
+    <Color x:Key="TrackLight">#DDDDE1</Color>
+    <Color x:Key="TrackDark">#36363B</Color>
+    <Color x:Key="OnlineLight">#14863F</Color>
+    <Color x:Key="OnlineDark">#3ECF74</Color>
+    <Color x:Key="Fault">#C81E28</Color>
+    <!-- Bajar una marcha. Subir usa el verde de arriba; el rojo no: es un consejo, no una falla. -->
+    <Color x:Key="ShiftDownLight">#1261B5</Color>
+    <Color x:Key="ShiftDownDark">#5CB3FF</Color>
+    <Color x:Key="OnShiftLight">#FFFFFF</Color>
+    <Color x:Key="OnShiftDark">#04140A</Color>
+
+    <Style TargetType="Shell" ApplyToDerivedTypes="True">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PageLight}, Dark={StaticResource PageDark}}" />
+        <Setter Property="Shell.BackgroundColor" Value="{AppThemeBinding Light={StaticResource PageLight}, Dark={StaticResource PageDark}}" />
+    </Style>
+
+    <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource PageLight}, Dark={StaticResource PageDark}}" />
+        <!-- Android 15+ dibuja de borde a borde: sin esto, el encabezado queda bajo la barra de estado. Con WindowSoftInputModeAdjust="Resize" (App.xaml), la página también sube sobre el teclado. -->
+        <Setter Property="SafeAreaEdges" Value="All" />
+    </Style>
+
+    <!-- ================================================ textos -->
+    <Style x:Key="BaseLabel" TargetType="Label">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        <Setter Property="FontFamily" Value="Barlow" />
+        <Setter Property="FontSize" Value="15" />
+    </Style>
+
+    <Style TargetType="Label" BasedOn="{StaticResource BaseLabel}" />
+
+    <Style x:Key="Strong" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="BarlowMedium" />
+    </Style>
+
+    <Style x:Key="PageTitle" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="BarlowNumbers" />
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+    </Style>
+
+    <Style x:Key="CardTitle" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="BarlowNumbers" />
+        <Setter Property="FontSize" Value="19" />
+    </Style>
+
+    <Style x:Key="Number" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="BarlowNumbers" />
+        <Setter Property="FontSize" Value="36" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+    </Style>
+
+    <Style x:Key="Unit" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource UnitLight}, Dark={StaticResource UnitDark}}" />
+    </Style>
+
+    <Style x:Key="Hint" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource HintLight}, Dark={StaticResource HintDark}}" />
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+
+    <Style x:Key="Mono" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="monospace" />
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+
+    <!-- ================================================ contenedores -->
+    <Style x:Key="Card" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <Style x:Key="Divider" TargetType="BoxView">
+        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
+        <Setter Property="HeightRequest" Value="1" />
+    </Style>
+
+    <Style x:Key="IconPath" TargetType="Path">
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+        <Setter Property="WidthRequest" Value="24" />
+        <Setter Property="HeightRequest" Value="24" />
+        <Setter Property="Aspect" Value="None" />
+    </Style>
+
+    <Style x:Key="Chevron" TargetType="Path" BasedOn="{StaticResource IconPath}">
+        <Setter Property="Data" Value="{StaticResource Icon.chevron}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource HintLight}, Dark={StaticResource HintDark}}" />
+        <Setter Property="WidthRequest" Value="20" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="InputTransparent" Value="True" />
+    </Style>
+
+    <!-- ================================================ controles -->
+    <Style TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+        <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+        <Setter Property="FontFamily" Value="BarlowSemiBold" />
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="MinimumHeightRequest" Value="56" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ChipLight}, Dark={StaticResource ChipDark}}" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light=#6E6E76, Dark=#8E8E96}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SecondaryButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource HintLight}, Dark={StaticResource HintDark}}" />
+        <Setter Property="BorderWidth" Value="1.5" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        <Setter Property="FontFamily" Value="BarlowSemiBold" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource LineLight}, Dark={StaticResource LineDark}}" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light=#6E6E76, Dark=#8E8E96}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Una opción de un selector en línea. La elegida se pinta de naranja con un DataTrigger. -->
+    <Style x:Key="SegmentButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource HintLight}, Dark={StaticResource HintDark}}" />
+        <Setter Property="FontFamily" Value="BarlowSemiBold" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
+    </Style>
+
+    <Style TargetType="Picker">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource HintLight}, Dark={StaticResource HintDark}}" />
+        <Setter Property="TitleColor" Value="{AppThemeBinding Light={StaticResource HintLight}, Dark={StaticResource HintDark}}" />
+        <Setter Property="FontFamily" Value="Barlow" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+        <Setter Property="MinimumHeightRequest" Value="56" />
+    </Style>
+
+    <Style TargetType="Entry">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource HintLight}, Dark={StaticResource HintDark}}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="MinimumHeightRequest" Value="54" />
+    </Style>
+
+    <Style TargetType="DatePicker">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="MinimumHeightRequest" Value="54" />
+    </Style>
+
+    <Style TargetType="TimePicker">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="MinimumHeightRequest" Value="54" />
+    </Style>
+
+    <Style TargetType="CheckBox">
+        <Setter Property="Color" Value="{StaticResource Accent}" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
+        <Setter Property="MinimumWidthRequest" Value="48" />
+    </Style>
+
+    <Style TargetType="Switch">
+        <Setter Property="OnColor" Value="{StaticResource Accent}" />
+        <Setter Property="ThumbColor" Value="White" />
+    </Style>
+
+    <Style TargetType="ActivityIndicator">
+        <Setter Property="Color" Value="{StaticResource Accent}" />
+    </Style>
+</ResourceDictionary>

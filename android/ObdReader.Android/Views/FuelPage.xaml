@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ObdReader.Mobile.Presentation.ViewModels;assembly=ObdReader.Mobile.Presentation"
+             x:Class="ObdReader.Mobile.Views.FuelPage"
+             x:DataType="vm:FuelViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Combustible">
+    <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="48,*" ColumnSpacing="4" Padding="8,14,20,10">
+            <Grid SemanticProperties.Description="Volver" MinimumHeightRequest="48">
+                <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnBackTapped" /></Grid.GestureRecognizers>
+                <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.back}" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Grid>
+            <Label Grid.Column="1" Style="{StaticResource PageTitle}" Text="Combustible" VerticalOptions="Center" />
+        </Grid>
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,0,20,20" Spacing="12">
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Style="{StaticResource CardTitle}" Text="Diésel en el tanque" />
+                        <HorizontalStackLayout Spacing="6" IsVisible="{Binding HasTank}">
+                            <Label Style="{StaticResource Number}" FontSize="34" FontAutoScalingEnabled="False" Text="{Binding TankLeft}" />
+                            <Label Style="{StaticResource Unit}" Text="gal, estimado" VerticalOptions="End" Margin="0,0,0,5" />
+                        </HorizontalStackLayout>
+                        <Label Style="{StaticResource Hint}" FontSize="15" Text="{Binding TankNote}" />
+                        <Button Style="{StaticResource SecondaryButton}" Text="Corregir con el tablero" Command="{Binding CorrectTankCommand}" IsVisible="{Binding HasTank}" />
+                        <Button Style="{StaticResource SecondaryButton}" Text="{Binding TankCapacity}" Command="{Binding WriteCapacityCommand}" SemanticProperties.Hint="Cambiar la capacidad del tanque" />
+                        <Label Text="{Binding TankMessage}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding TankMessage}" Value="">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Style="{StaticResource CardTitle}" Text="Llenados" />
+                        <Label Text="{Binding ApartNote}" IsVisible="{Binding HasApartNote}" />
+                        <Button Text="Registrar llenado" Clicked="OnNewFillClicked" />
+                        <Label Text="{Binding FillMessage}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding FillMessage}" Value="">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Fills}">
+                            <BindableLayout.EmptyView>
+                                <Label Style="{StaticResource Hint}" FontSize="15" Text="Anota cada vez que cargues, completo o a medias. De aquí sale lo que queda en el tanque y para cuánto alcanza." />
+                            </BindableLayout.EmptyView>
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FillRow">
+                                    <VerticalStackLayout SemanticProperties.Hint="Toca para corregirlo o borrarlo">
+                                        <VerticalStackLayout.GestureRecognizers><TapGestureRecognizer Tapped="OnFillTapped" CommandParameter="{Binding .}" /></VerticalStackLayout.GestureRecognizers>
+                                        <BoxView Style="{StaticResource Divider}" />
+                                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="2" Padding="0,10">
+                                            <Label Style="{StaticResource Strong}" Text="{Binding Title}" />
+                                            <Label Grid.Column="1" Style="{StaticResource Strong}" Text="{Binding Gallons}" HorizontalTextAlignment="End" />
+                                            <Label Grid.Row="1" Style="{StaticResource Hint}" Text="{Binding Detail}" />
+                                            <Label Grid.Row="1" Grid.Column="1" Style="{StaticResource Hint}" Text="{Binding Cost}" HorizontalTextAlignment="End" />
+                                            <Label Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource Hint}" Text="{Binding Note}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding Note}" Value="">
+                                                        <Setter Property="IsVisible" Value="False" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </Grid>
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Button Style="{StaticResource SecondaryButton}" Text="{Binding MoreFills}" Command="{Binding ShowAllFillsCommand}" IsVisible="{Binding HasMoreFills}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Border Style="{StaticResource Card}" Padding="4" BackgroundColor="{AppThemeBinding Light={StaticResource PageLight}, Dark={StaticResource PageDark}}">
+                            <FlexLayout BindableLayout.ItemsSource="{Binding Kinds}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:FuelOption">
+                                        <Button Style="{StaticResource SegmentButton}" Text="{Binding Name}" FlexLayout.Grow="1" FlexLayout.Basis="0"
+                                                Command="{Binding SelectKindCommand, Source={RelativeSource AncestorType={x:Type vm:FuelViewModel}}, x:DataType=vm:FuelViewModel}" CommandParameter="{Binding .}">
+                                            <Button.Triggers>
+                                                <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                                                    <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+                                                    <Setter Property="SemanticProperties.Description" Value="{Binding Name, StringFormat='{0}, elegido'}" />
+                                                </DataTrigger>
+                                            </Button.Triggers>
+                                        </Button>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </FlexLayout>
+                        </Border>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <Label Style="{StaticResource Number}" FontSize="52" FontAutoScalingEnabled="False" Text="{Binding PriceShown}" />
+                            <Label Grid.Column="1" Style="{StaticResource Unit}" FontSize="16" Text="por galón" VerticalOptions="End" Margin="0,0,0,9" />
+                        </Grid>
+                        <Label Style="{StaticResource Hint}" Text="{Binding PriceSource}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" MinimumHeightRequest="48">
+                            <VerticalStackLayout VerticalOptions="Center">
+                                <Label Style="{StaticResource Strong}" Text="Actualizar el precio" />
+                                <Label Style="{StaticResource Hint}" Text="Una vez al día, con internet. No se envía ningún dato tuyo." />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1" IsToggled="{Binding UpdatesPrice}" VerticalOptions="Center" SemanticProperties.Description="Actualizar el precio" />
+                        </Grid>
+                        <Button Style="{StaticResource SecondaryButton}" MinimumHeightRequest="56" Text="Escribir mi precio" Command="{Binding WritePriceCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Style="{StaticResource CardTitle}" Text="Calibración" />
+                            <Label Grid.Column="1" Text="{Binding CalibrationState}" FontFamily="BarlowSemiBold" VerticalOptions="Center" TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                        </Grid>
+                        <Label Style="{StaticResource Hint}" FontSize="15" Text="La camioneta no dice cuánto diésel gasta: la app lo estima. De un tanque lleno al siguiente, los galones que cargaste corrigen el cálculo." />
+                        <ProgressBar Progress="{Binding FillsProgress}" ProgressColor="{StaticResource Accent}" HeightRequest="8" SemanticProperties.Description="{Binding FillsNote}" />
+                        <Label Style="{StaticResource Hint}" Text="{Binding FillsNote}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Padding="16,12">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                        <Label Style="{StaticResource Strong}" Text="Motor" VerticalOptions="Center" />
+                        <Border Grid.Column="1" Style="{StaticResource Card}" Padding="4" BackgroundColor="{AppThemeBinding Light={StaticResource PageLight}, Dark={StaticResource PageDark}}">
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                                <Button Style="{StaticResource SegmentButton}" Text="2.5 L" Command="{Binding SelectEngineCommand}" CommandParameter="2.5">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsThreeLiters}" Value="False">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                                            <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+                                            <Setter Property="SemanticProperties.Description" Value="2.5 L, elegido" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                                <Button Grid.Column="1" Style="{StaticResource SegmentButton}" Text="3.0 L" Command="{Binding SelectEngineCommand}" CommandParameter="3.0">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsThreeLiters}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                                            <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+                                            <Setter Property="SemanticProperties.Description" Value="3.0 L, elegido" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

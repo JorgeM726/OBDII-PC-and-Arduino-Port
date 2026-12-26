@@ -1,0 +1,14 @@
+# código | descripción exacta
+P0301 | Falla de combustión en el cilindro 1
+P0420 | Eficiencia del catalizador por debajo del umbral (banco 1)
+U0100 | Sin comunicación con el módulo del motor (ECM/PCM)
+P0399 | Tren motriz, genérico (SAE) – encendido / fallas de combustión (sin descripción específica)
+P1234 | Tren motriz, específico del fabricante – medición de aire y combustible (sin descripción específica)
+P0A80 | Tren motriz, genérico (SAE) – propulsión híbrida (sin descripción específica)
+C0123 | Chasis, genérico (SAE) (sin descripción específica)
+U3000 | Red / comunicación, reservado (sin descripción específica)
+B2ABC | Carrocería, específico del fabricante (sin descripción específica)
+P3400 | Tren motriz, fabricante / reservado (sin descripción específica)
+P0087 | Presión del riel de combustible demasiado baja
+P0299 | Presión del turbo por debajo de lo esperado
+P2463 | Filtro de partículas diésel (DPF): acumulación excesiva de hollín

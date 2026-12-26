@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Herramientas: la terminal, el registro, el tablero del auto y el respaldo. Los BindingContext de cada parte se ponen en el constructor. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ObdReader.Mobile.Presentation.ViewModels;assembly=ObdReader.Mobile.Presentation"
+             xmlns:s="clr-namespace:ObdReader.Mobile.Presentation.Services;assembly=ObdReader.Mobile.Presentation"
+             xmlns:views="clr-namespace:ObdReader.Mobile.Views"
+             x:Class="ObdReader.Mobile.Views.MorePage"
+             x:DataType="vm:TerminalViewModel"
+             Title="Más">
+    <Grid RowDefinitions="Auto,Auto,*">
+        <views:HeaderView Title="Más" Session="{Binding Session}" />
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="20,0,20,12" Padding="4">
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="4">
+                <Button x:Name="TerminalTab" Style="{StaticResource SegmentButton}" Text="Terminal" Clicked="OnTerminalClicked" />
+                <Button x:Name="LogTab" Grid.Column="1" Style="{StaticResource SegmentButton}" Text="Registro" Clicked="OnLogClicked" />
+                <Button x:Name="CarTab" Grid.Column="2" Style="{StaticResource SegmentButton}" Text="Auto" Clicked="OnCarClicked" />
+                <Button x:Name="BackupTab" Grid.Column="3" Style="{StaticResource SegmentButton}" Text="Respaldo" Clicked="OnBackupClicked" />
+            </Grid>
+        </Border>
+
+        <Grid x:Name="TerminalPart" Grid.Row="2" RowDefinitions="*,Auto,Auto">
+            <CollectionView ItemsSource="{Binding History}" SelectionMode="None" ItemsUpdatingScrollMode="KeepLastItemInView" Margin="20,0">
+                <CollectionView.Header>
+                    <VerticalStackLayout Padding="0,0,0,8" Spacing="8">
+                        <Label Style="{StaticResource Hint}"
+                               Text="Comandos directos al adaptador: ATI (versión), ATRV (voltaje), 0100 (datos que soporta), 010C (RPM). Toca uno del historial para repetirlo. Con un vehículo real solo se envían comandos de lectura." />
+                    </VerticalStackLayout>
+                </CollectionView.Header>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TerminalEntry">
+                        <VerticalStackLayout Padding="0,7">
+                            <VerticalStackLayout.GestureRecognizers>
+                                <TapGestureRecognizer CommandParameter="{Binding .}"
+                                                      Command="{Binding ReuseCommand, Source={RelativeSource AncestorType={x:Type vm:TerminalViewModel}}, x:DataType=vm:TerminalViewModel}" />
+                            </VerticalStackLayout.GestureRecognizers>
+                            <Label Style="{StaticResource Mono}" FontAttributes="Bold" Text="{Binding Command}" TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentTextDark}}" />
+                            <Label Style="{StaticResource Mono}" Text="{Binding Response}" />
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="20,12,20,0">
+                <Border Style="{StaticResource Card}" Padding="14,0" StrokeShape="RoundRectangle 14" StrokeThickness="1.5"
+                        Stroke="{AppThemeBinding Light={StaticResource HintLight}, Dark={StaticResource HintDark}}">
+                    <Entry Text="{Binding Input}" Placeholder="Comando, por ejemplo 010C" FontFamily="Barlow" ReturnType="Send" ReturnCommand="{Binding SendCommand}"
+                           IsSpellCheckEnabled="False" IsTextPredictionEnabled="False">
+                        <Entry.Keyboard>
+                            <Keyboard x:FactoryMethod="Create">
+                                <x:Arguments>
+                                    <KeyboardFlags>CapitalizeCharacter</KeyboardFlags>
+                                </x:Arguments>
+                            </Keyboard>
+                        </Entry.Keyboard>
+                    </Entry>
+                </Border>
+                <Button Grid.Column="1" Text="Enviar" Padding="20,0" Command="{Binding SendCommand}" />
+            </Grid>
+            <views:FooterView Grid.Row="2" Session="{Binding Session}">
+                <Button Style="{StaticResource SecondaryButton}" Text="Limpiar historial" Command="{Binding ClearCommand}" />
+            </views:FooterView>
+        </Grid>
+
+        <Grid x:Name="LogPart" Grid.Row="2" RowDefinitions="Auto,*,Auto" x:DataType="vm:LogViewModel">
+            <Label Style="{StaticResource Hint}" Margin="20,0,20,8" Text="&gt;&gt; enviado al adaptador  ·  &lt;&lt; recibido  ·  ··&#160;información" />
+            <CollectionView x:Name="LinesView" Grid.Row="1" ItemsSource="{Binding Lines}" SelectionMode="None" ItemsUpdatingScrollMode="KeepLastItemInView" Margin="20,0">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <Label Style="{StaticResource Mono}" Text="{Binding .}" Padding="0,1" FontSize="11" />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+            <views:FooterView Grid.Row="2" Session="{Binding Session}" KeepsAction="True">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <Button Style="{StaticResource SecondaryButton}" MinimumHeightRequest="56" Text="Limpiar" Command="{Binding ClearCommand}" />
+                    <Button Grid.Column="1" Text="Compartir" Command="{Binding ShareCommand}" />
+                </Grid>
+            </views:FooterView>
+        </Grid>
+
+        <ScrollView x:Name="BackupPart" Grid.Row="2" x:DataType="vm:BackupViewModel">
+            <VerticalStackLayout Padding="20,0,20,20" Spacing="12">
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Style="{StaticResource CardTitle}" Text="Respaldo de tus datos" />
+                        <Label Style="{StaticResource Hint}" FontSize="15" Text="Un archivo con tus viajes, rutas, llenados y ajustes. Sirve para cambiar de teléfono o para volver a instalar la app. Trae por dónde has manejado: guárdalo donde solo tú lo veas." />
+                        <Button Text="Guardar un respaldo" Command="{Binding SaveCommand}" />
+                        <Button Style="{StaticResource SecondaryButton}" Text="Recuperar un respaldo" Command="{Binding RestoreCommand}" />
+                        <Label Text="{Binding Message}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding Message}" Value="">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Style="{StaticResource CardTitle}" Text="Acerca de" />
+                        <Label x:Name="About" Style="{StaticResource Hint}" />
+                        <Button Style="{StaticResource SecondaryButton}" Text="Ver el código" SemanticProperties.Hint="Abre GitHub en el navegador" Clicked="OnCodeClicked" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <ScrollView x:Name="CarPart" Grid.Row="2" x:DataType="vm:CarViewModel">
+            <VerticalStackLayout Padding="20,0,20,20" Spacing="12">
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <views:DashboardPreview x:Name="Preview" SemanticProperties.Description="Así se ve el tablero en el radio" />
+                </Border>
+                <Label Style="{StaticResource Hint}" Margin="4,0" Text="Así se ve Mi tablero en el radio con Android Auto. Elige hasta seis tarjetas: las que tu auto no dé se omiten. Las otras pestañas del radio son las mismas vistas de En vivo." />
+                <Border Style="{StaticResource Card}" Padding="16,8,16,12">
+                    <VerticalStackLayout>
+                        <Label Style="{StaticResource CardTitle}" Text="Colores en el radio" MinimumHeightRequest="44" VerticalTextAlignment="Center" />
+                        <FlexLayout BindableLayout.ItemsSource="{Binding Themes}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ThemeChoice">
+                                    <Button Style="{StaticResource SegmentButton}" Text="{Binding Name}" FlexLayout.Grow="1"
+                                            Command="{Binding SelectThemeCommand, Source={RelativeSource AncestorType={x:Type vm:CarViewModel}}, x:DataType=vm:CarViewModel}" CommandParameter="{Binding .}">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                                                <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+                                                <Setter Property="SemanticProperties.Description" Value="{Binding Name, StringFormat='{0}, elegido'}" />
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Style="{StaticResource Card}" Padding="16,8">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="44">
+                            <Label Style="{StaticResource CardTitle}" Text="En el tablero" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Style="{StaticResource Hint}" Text="{Binding Count}" VerticalOptions="Center" />
+                        </Grid>
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Chosen}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TileChoice">
+                                    <Grid ColumnDefinitions="*,48,48" RowDefinitions="48,1">
+                                        <Label Text="{Binding Name}" VerticalOptions="Center" />
+                                        <Button Grid.Column="1" Style="{StaticResource SegmentButton}" Text="▲" SemanticProperties.Description="{Binding Name, StringFormat='Subir {0}'}"
+                                                Command="{Binding MoveUpCommand, Source={RelativeSource AncestorType={x:Type vm:CarViewModel}}, x:DataType=vm:CarViewModel}" CommandParameter="{Binding .}" />
+                                        <Button Grid.Column="2" Style="{StaticResource SegmentButton}" Text="✕" SemanticProperties.Description="{Binding Name, StringFormat='Quitar {0}'}"
+                                                Command="{Binding RemoveCommand, Source={RelativeSource AncestorType={x:Type vm:CarViewModel}}, x:DataType=vm:CarViewModel}" CommandParameter="{Binding .}" />
+                                        <BoxView Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Divider}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Button Style="{StaticResource SecondaryButton}" Margin="0,12,0,8" Text="Volver a las de fábrica" Command="{Binding RestoreCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Style="{StaticResource Card}" Padding="16,8">
+                    <VerticalStackLayout>
+                        <Label Style="{StaticResource CardTitle}" Text="Agregar" MinimumHeightRequest="44" VerticalTextAlignment="Center" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Others}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TileChoice">
+                                    <Grid ColumnDefinitions="*,48" RowDefinitions="48,1">
+                                        <Label Text="{Binding Name}" VerticalOptions="Center" />
+                                        <Button Grid.Column="1" Style="{StaticResource SegmentButton}" FontSize="22" Text="+" SemanticProperties.Description="{Binding Name, StringFormat='Agregar {0}'}"
+                                                Command="{Binding AddCommand, Source={RelativeSource AncestorType={x:Type vm:CarViewModel}}, x:DataType=vm:CarViewModel}" CommandParameter="{Binding .}" />
+                                        <BoxView Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Divider}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

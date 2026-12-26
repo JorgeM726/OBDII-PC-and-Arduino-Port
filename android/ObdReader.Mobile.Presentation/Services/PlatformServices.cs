@@ -1,0 +1,92 @@
+namespace ObdReader.Mobile.Presentation.Services;
+
+/// <summary>Ejecuta acciones en el hilo de la interfaz. El tráfico del adaptador llega desde otros hilos.</summary>
+public interface IUiDispatcher
+{
+    /// <summary>Encola la acción y vuelve enseguida. Las acciones se ejecutan en el orden en que se encolaron.</summary>
+    void Post(Action action);
+}
+
+public interface IDialogService
+{
+    /// <summary>Pregunta de sí o no. Cerrar el diálogo sin elegir cuenta como "no".</summary>
+    Task<bool> ConfirmAsync(string title, string message, string accept, string cancel);
+
+    /// <summary>Pide un número. null si se cerró sin escribir uno.</summary>
+    /// <param name="odometer">Es un kilometraje: la coma separa miles.</param>
+    Task<double?> AskNumberAsync(string title, string message, string accept, string cancel, string placeholder, bool odometer = false);
+}
+
+public interface IClipboardService
+{
+    Task SetTextAsync(string text);
+}
+
+/// <summary>Ajustes guardados en el teléfono. Sobreviven a cerrar la app.</summary>
+public interface ISettingsStore
+{
+    string? Get(string key);
+
+    /// <summary>null lo borra.</summary>
+    void Set(string key, string? value);
+}
+
+public interface IShareService
+{
+    /// <summary>Abre la hoja de compartir de Android con un archivo de texto.</summary>
+    Task ShareTextFileAsync(string title, string fileName, string content);
+}
+
+/// <summary>Archivos que el usuario guarda y elige, fuera de la app.</summary>
+public interface IBackupFiles
+{
+    /// <summary>Crea un archivo donde el usuario lo encuentre aunque desinstale la app.</summary>
+    /// <param name="write">Se llama en el mismo hilo: usa las bases abiertas, que no se comparten entre hilos.</param>
+    /// <returns>Dónde quedó, por ejemplo "Descargas".</returns>
+    Task<string> SaveAsync(string name, Action<Stream> write);
+
+    /// <summary>Deja elegir un archivo. null si no eligió.</summary>
+    Task<Stream?> PickAsync();
+
+    /// <summary>Cierra la app y la vuelve a abrir desde cero.</summary>
+    void Restart();
+}
+
+/// <summary>Versión de la app y del teléfono, para el encabezado del registro compartido.</summary>
+public sealed record AppDetails(string AppVersion, string System);
+
+/// <summary>Una posición del GPS.</summary>
+/// <param name="Speed">km/h, si la dio.</param>
+/// <param name="Accuracy">Metros de margen.</param>
+public sealed record GeoFix(double Latitude, double Longitude, double? Speed, double Accuracy);
+
+/// <summary>La ubicación del teléfono. Solo se usa si el usuario enciende "Guardar la ruta".</summary>
+public interface ILocationSource
+{
+    /// <summary>Hay permiso.</summary>
+    bool IsAllowed { get; }
+
+    /// <summary>Pide el permiso. false si lo negó.</summary>
+    Task<bool> RequestAsync();
+
+    /// <summary>Empieza o deja de seguir la posición. Sin permiso no hace nada.</summary>
+    void SetRunning(bool running);
+
+    /// <summary>Llega en el hilo de la interfaz, como mucho una por segundo.</summary>
+    event Action<GeoFix>? Moved;
+}
+
+public interface IBackgroundReading
+{
+    /// <summary>
+    /// Mientras se lee, Android no debe dormir la app aunque el teléfono esté bloqueado o haya otra al frente. Si no se puede (falta un
+    /// permiso), la lectura sigue igual con la app a la vista.
+    /// </summary>
+    void SetRunning(bool running);
+}
+
+public interface IScreenService
+{
+    /// <summary>true = la pantalla no se apaga sola (mientras se leen datos en vivo).</summary>
+    void KeepScreenOn(bool on);
+}

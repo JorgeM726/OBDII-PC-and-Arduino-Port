@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ObdReader.Core/ObdReader.Core.csproj" />
+    <Project Path="src/ObdReader.Desktop/ObdReader.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ObdReader.Core.Tests/ObdReader.Core.Tests.csproj" />
+  </Folder>
+</Solution>

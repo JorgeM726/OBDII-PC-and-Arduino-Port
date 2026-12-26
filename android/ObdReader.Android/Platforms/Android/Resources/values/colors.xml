@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los mismos colores de Resources/Styles/Styles.xaml: fondo de página y, para el cursor y las listas, el naranja que se lee sobre él. -->
+<resources>
+    <color name="colorPrimary">#F3F3F4</color>
+    <color name="colorPrimaryDark">#F3F3F4</color>
+    <color name="colorAccent">#A63E00</color>
+</resources>

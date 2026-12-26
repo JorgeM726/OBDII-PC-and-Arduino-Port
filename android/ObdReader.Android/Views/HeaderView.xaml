@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Título de la sección y estado de la conexión. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:p="clr-namespace:ObdReader.Mobile.Presentation;assembly=ObdReader.Mobile.Presentation"
+             xmlns:vm="clr-namespace:ObdReader.Mobile.Presentation.ViewModels;assembly=ObdReader.Mobile.Presentation"
+             xmlns:views="clr-namespace:ObdReader.Mobile.Views"
+             x:Class="ObdReader.Mobile.Views.HeaderView"
+             x:Name="Root"
+             x:DataType="views:HeaderView">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="20,16,20,14">
+        <Label Style="{StaticResource PageTitle}" Text="{Binding Title, Source={x:Reference Root}}" VerticalOptions="Center" />
+        <Border Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="12,7" VerticalOptions="Center"
+                BackgroundColor="{AppThemeBinding Light={StaticResource ChipLight}, Dark={StaticResource ChipDark}}">
+            <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding Session.Link, Source={x:Reference Root}}" Value="{x:Static p:LinkState.Lost}">
+                    <Setter Property="BackgroundColor" Value="{StaticResource Fault}" />
+                </DataTrigger>
+            </Border.Triggers>
+            <HorizontalStackLayout Spacing="8">
+                <!-- El círculo verde solo aparece con conexión. En los demás casos lo dice el texto. -->
+                <Ellipse WidthRequest="11" HeightRequest="11" VerticalOptions="Center"
+                         Fill="{AppThemeBinding Light={StaticResource HintLight}, Dark={StaticResource HintDark}}">
+                    <Ellipse.Triggers>
+                        <DataTrigger TargetType="Ellipse" Binding="{Binding Session.Link, Source={x:Reference Root}}" Value="{x:Static p:LinkState.On}">
+                            <Setter Property="Fill" Value="{AppThemeBinding Light={StaticResource OnlineLight}, Dark={StaticResource OnlineDark}}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Ellipse" Binding="{Binding Session.Link, Source={x:Reference Root}}" Value="{x:Static p:LinkState.Connecting}">
+                            <Setter Property="Fill" Value="{StaticResource Accent}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Ellipse" Binding="{Binding Session.Link, Source={x:Reference Root}}" Value="{x:Static p:LinkState.Lost}">
+                            <Setter Property="Fill" Value="White" />
+                        </DataTrigger>
+                    </Ellipse.Triggers>
+                </Ellipse>
+                <Label Text="{Binding Session.LinkText, Source={x:Reference Root}}" FontFamily="BarlowSemiBold" FontSize="14" VerticalOptions="Center">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding Session.Link, Source={x:Reference Root}}" Value="{x:Static p:LinkState.Lost}">
+                            <Setter Property="TextColor" Value="White" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </HorizontalStackLayout>
+        </Border>
+    </Grid>
+</ContentView>

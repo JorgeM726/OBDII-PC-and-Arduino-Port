@@ -1,0 +1,10 @@
+# litros cargados | litros estimados con calibración 1 | calibración. "-" = no creíble, se rechaza (spec §10.1)
+60 | 60 | 1.0000
+55 | 50 | 1.1000
+40 | 55 | 0.7273
+36 | 60 | 0.6000
+35 | 60 | -
+80 | 50 | 1.6000
+81 | 50 | -
+60 | 0 | -
+0 | 50 | -

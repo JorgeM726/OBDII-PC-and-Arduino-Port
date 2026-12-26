@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <!-- El mismo dibujo de Resources/AppIcon/appiconfg.svg. -->
+  <path d="M 41.1 84.6 H 278.9 Q 305 84.6 299.2 110.1 L 276 212.2 Q 270.2 235.4 247 235.4 H 73 Q 49.8 235.4 44 212.2 L 20.8 110.1 Q 15 84.6 41.1 84.6 Z" fill="none" stroke="#FF7A1A" stroke-width="26.1" stroke-linejoin="round"/>
+  <path d="M 70.1 162.9 H 113.6 L 136.8 122.3 L 171.6 203.5 L 191.9 162.9 H 249.9" fill="none" stroke="#FFFFFF" stroke-width="22.0" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

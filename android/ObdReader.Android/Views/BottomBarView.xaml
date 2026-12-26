@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- El menú de abajo. Lo coloca Platforms/Android/Navigation/BottomTabsShellRenderer.cs. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:ObdReader.Mobile.Views"
+             x:Class="ObdReader.Mobile.Views.BottomBarView"
+             x:DataType="views:BottomBarView"
+             SafeAreaEdges="None"
+             BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}">
+    <Grid RowDefinitions="1,Auto" SafeAreaEdges="None">
+        <BoxView Style="{StaticResource Divider}" />
+        <Grid x:Name="Items" Grid.Row="1" ColumnDefinitions="*,*,*,*,*" Padding="4,6,4,6" SafeAreaEdges="None" />
+    </Grid>
+</ContentView>

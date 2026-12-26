@@ -1,0 +1,12 @@
+# comando | respuesta cruda (\r \n \0) | líneas limpias separadas por " / " o -
+0100 | 0100\r\nSEARCHING...\r\n7E8 06 41 00 BE 3F A8 13\r\n\r\n | 7E8 06 41 00 BE 3F A8 13
+0100 | BUS INIT: ...OK\r48 6B 10 41 00 BE 3F A8 13 C4\r\r | 48 6B 10 41 00 BE 3F A8 13 C4
+0100 | BUS INIT: ...41 00 BE 3F A8 13\r\r | 41 00 BE 3F A8 13
+0100 | BUS INIT: ...ERROR\r\r | ERROR
+ATZ | ATZ\r\r\rELM327 v1.5\r\r | ELM327 v1.5
+ATE0 | ATE0\rOK\r\r | OK
+ATE0 | a t e 0\rOK\r\r | OK
+010C | \0\041 0C 1A F8 \r\r | 41 0C 1A F8
+03 | 7E8 02 43 00\r7E9 02 43 00\r | 7E8 02 43 00 / 7E9 02 43 00
+010C | \r\r | -
+0902 | 0902\r7E8 10 14 49 02 01 31 47 31\r7E8 21 4A 43 35 34 34 34 52\r | 7E8 10 14 49 02 01 31 47 31 / 7E8 21 4A 43 35 34 34 34 52

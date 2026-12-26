@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El logo, para la notificación: Android lo pinta de un solo color. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M 3.72 6.75 H 20.28 Q 22.09 6.75 21.69 8.53 L 20.07 15.63 Q 19.67 17.25 18.06 17.25 H 5.94 Q 4.33 17.25 3.93 15.63 L 2.31 8.53 Q 1.91 6.75 3.72 6.75 Z" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineJoin="round" />
+    <path android:pathData="M 5.74 12.2 H 8.77 L 10.39 9.38 L 12.81 15.03 L 14.22 12.2 H 18.26" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

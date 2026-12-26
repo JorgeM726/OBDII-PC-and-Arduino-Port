@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ObdReader.Android/ObdReader.Android.csproj" />
+  <Project Path="ObdReader.Mobile.Presentation/ObdReader.Mobile.Presentation.csproj" />
+  <Project Path="ObdReader.Mobile.Presentation.Tests/ObdReader.Mobile.Presentation.Tests.csproj" />
+  <Project Path="../pc/src/ObdReader.Core/ObdReader.Core.csproj" />
+</Solution>

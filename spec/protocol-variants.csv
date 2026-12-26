@@ -1,0 +1,26 @@
+id;base;commands;name
+can11-500-7e0;6;ATSH7E0;CAN 11 bits 500k – físico al motor (7E0)
+can11-250-7e0;8;ATSH7E0;CAN 11 bits 250k – físico al motor (7E0)
+can29-500-da10f1;7;ATCP18 ATSHDA10F1;CAN 29 bits 500k – físico al motor (18 DA 10 F1)
+can29-250-da10f1;9;ATCP18 ATSHDA10F1;CAN 29 bits 250k – físico al motor (18 DA 10 F1)
+kwp-fast-8110f1;5;ATSH8110F1 ATWM8110F13E;KWP fast init – físico a la ECU 10
+kwp-fast-8111f1;5;ATSH8111F1 ATWM8111F13E;KWP fast init – físico a la ECU 11
+kwp-fast-8112f1;5;ATSH8112F1 ATWM8112F13E;KWP fast init – físico a la ECU 12
+kwp-fast-8110fc;5;ATSH8110FC ATWM8110FC3E;KWP fast init – físico a la ECU 10, tester FC
+kwp-fast-8013f1;5;ATSH8013F1;KWP fast init – cabecera 80 13 F1
+kwp-fast-96;5;ATIB96;KWP fast init a 9600 baud
+kwp-fast-96-8110f1;5;ATIB96 ATSH8110F1 ATWM8110F13E;KWP fast init a 9600 baud – físico a la ECU 10
+kwp-fast-48;5;ATIB48;KWP fast init a 4800 baud
+kwp-slow-8110f1;4;ATIIA10 ATSH8110F1 ATWM8110F13E;KWP 5 baudios – despertar y físico a la ECU 10
+kwp-slow-8111f1;4;ATIIA11 ATSH8111F1 ATWM8111F13E;KWP 5 baudios – despertar y físico a la ECU 11
+kwp-slow-iia13;4;ATIIA13;KWP 5 baudios – dirección de despertar 13
+kwp-slow-iia7a;4;ATIIA7A;KWP 5 baudios – dirección de despertar 7A
+kwp-slow-96;4;ATIB96;KWP 5 baudios a 9600 baud
+kwp-slow-48;4;ATIB48;KWP 5 baudios a 4800 baud
+kwp-slow-48-iia13;4;ATIB48 ATIIA13;KWP 5 baudios a 4800 baud – despertar 13
+iso-iia13;3;ATIIA13;ISO 9141-2 – dirección de despertar 13
+iso-iia7a;3;ATIIA7A;ISO 9141-2 – dirección de despertar 7A
+iso-96;3;ATIB96;ISO 9141-2 a 9600 baud
+iso-48;3;ATIB48;ISO 9141-2 a 4800 baud
+iso-686af1;3;ATSH686AF1;ISO 9141-2 – cabecera 68 6A F1
+iso-48-iia13;3;ATIB48 ATIIA13;ISO 9141-2 a 4800 baud – despertar 13
