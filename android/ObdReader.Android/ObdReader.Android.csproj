@@ -27,10 +27,12 @@
   <!--
     Depuración se instala al lado de la app publicada, con otro ID, otro nombre y sus propios datos. Con el mismo ID, Android la rechaza por la firma, y
     quitar la publicada borra los viajes y llenados del usuario. El nombre se repite en Platforms/Android/Car/CarDashboardService.cs.
+    TestBuild es lo mismo para la versión final de prueba (tools/android-release.ps1 -TestKey).
   -->
-  <PropertyGroup Condition="'$(Configuration)' != 'Release'">
+  <PropertyGroup Condition="'$(Configuration)' != 'Release' or '$(TestBuild)' == 'true'">
     <ApplicationId>$(ApplicationId).dev</ApplicationId>
     <ApplicationTitle>$(ApplicationTitle) (dev)</ApplicationTitle>
+    <DefineConstants>$(DefineConstants);DEV_APP</DefineConstants>
   </PropertyGroup>
 
   <!-- La descarga pública. La llave y su contraseña llegan por variables de entorno desde tools/android-release.ps1: nunca van en el repo. -->

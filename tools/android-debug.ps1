@@ -11,7 +11,7 @@
   pwsh tools/android-debug.ps1 run -Seconds 60                  # compila si hace falta, instala, abre y captura 60 s de log
   pwsh tools/android-debug.ps1 logs -Dump                       # vuelca el log actual de la app y termina
   pwsh tools/android-debug.ps1 screenshot                       # captura en .debug/screenshots/
-  pwsh tools/android-debug.ps1 install -Apk ruta\app-Signed.apk # instalar un APK descargado (p. ej. de GitHub)
+  pwsh tools/android-debug.ps1 install -Apk ruta\app-Signed.apk # instalar un APK de pruebas hecho en otro lado; el publicado, no
   pwsh tools/android-debug.ps1 car                              # Android Auto en la PC (Desktop Head Unit); ver la guía §7
 
 .NOTES
@@ -150,7 +150,7 @@ function Assert-NotPublishedApk([string] $path) {
     $manifest = [Text.Encoding]::Latin1.GetString($memory.ToArray())
     foreach ($encoding in [Text.Encoding]::UTF8, [Text.Encoding]::Unicode) {
         if ($manifest.Contains([Text.Encoding]::Latin1.GetString($encoding.GetBytes("$publishedPackage`0")), [StringComparison]::Ordinal)) {
-            throw "Ese APK es el de la app publicada: instálalo desde el teléfono con KingInstaller (docs/ANDROID.md §10.1). Por adb, Android Auto deja de abrirla."
+            throw "Ese APK lleva el ID de la app publicada, no el de pruebas. El de GitHub se instala desde el teléfono con KingInstaller (docs/ANDROID.md §10.1): por adb, Android Auto deja de abrirla."
         }
     }
 }

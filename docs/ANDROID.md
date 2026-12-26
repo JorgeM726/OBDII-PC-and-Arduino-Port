@@ -203,8 +203,8 @@ verde: conectado). Al pie, el botón principal; si algo está en curso o falló,
 
 | Dato | Valor |
 |---|---|
-| `ApplicationId` | `io.github.jorgem726.obdreader`; en Depuración, `io.github.jorgem726.obdreader.dev` |
-| `ApplicationTitle` | `Lector OBD2`; en Depuración, `Lector OBD2 (dev)` |
+| `ApplicationId` | `io.github.jorgem726.obdreader`; en Depuración y en la versión final de prueba, `io.github.jorgem726.obdreader.dev` |
+| `ApplicationTitle` | `Lector OBD2`; en las de prueba, `Lector OBD2 (dev)` |
 | `ApplicationDisplayVersion` | `0.11.0` (respaldo, licencia y llave propia) |
 | `ApplicationVersion` | `12` |
 | `SupportedOSPlatformVersion` (minSdk) | **26** (Android 8.0) |
@@ -217,8 +217,10 @@ verde: conectado). Al pie, el botón principal; si algo está en curso o falló,
   contraseña no se puede volver a publicar una actualización: guarda una copia de las dos en otro lugar.
 - **Hacer la descarga:** `pwsh tools/android-release.ps1`. Pide la contraseña, compila la versión final, revisa que esté firmada con la llave propia y que no lleve rutas de
   la PC adentro, y la deja en `dist/` con su huella SHA-256.
-- Android no actualiza una app con otra firma. Quien tenga una anterior a la 0.11.0 debe desinstalarla, y eso borra sus datos: antes, **Más → Respaldo → Guardar un
-  respaldo**. Desde la 0.11.0 no hace falta: no desinstales la app para probar otra versión.
+- **Probar la versión final antes de publicarla:** `pwsh tools/android-release.ps1 -TestKey`. No pide contraseña: usa la llave de desarrollo y el ID de pruebas. Se instala
+  con `pwsh tools/android-debug.ps1 install -Apk dist/LectorOBD2-<versión>-prueba.apk`, en el lugar de la de depuración y con los datos de esa.
+- Android no actualiza una app con otra firma, y desinstalarla borra sus datos. La 0.11.0 es la primera descarga pública, la primera con esta llave y la primera con
+  respaldo; las que siguen se instalan encima. No desinstales la publicada para probar otra versión.
 
 ## 8. Entorno de compilación (Linux: sesión de Claude Code en la nube)
 

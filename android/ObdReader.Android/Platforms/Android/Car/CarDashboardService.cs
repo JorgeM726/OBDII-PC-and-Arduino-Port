@@ -15,7 +15,7 @@ namespace ObdReader.Mobile.Car;
 [IntentFilter(["androidx.car.app.CarAppService"], Categories = ["androidx.car.app.category.NAVIGATION"])]
 public sealed class CarDashboardService : CarAppService
 {
-#if DEBUG
+#if DEV_APP
     internal const string AppName = "Lector OBD2 (dev)";  // para distinguirla en el radio de la publicada
 #else
     internal const string AppName = "Lector OBD2";

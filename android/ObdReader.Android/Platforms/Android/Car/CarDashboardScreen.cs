@@ -60,7 +60,7 @@ internal sealed class CarDashboardScreen : Screen, ISurfaceCallback
         {
             // Lo que se ve es el último cuadro de antes, con números viejos: hay que decirlo.
             var leave = new Action.Builder().SetTitle("Salir")!.SetOnClickListener(new Click(CarContext!.FinishCarApp))!.Build()!;
-            var notice = new MessageInfo.Builder("El tablero está congelado")!.SetText("Toca Salir y vuelve a abrir Lector OBD2.")!.Build()!;
+            var notice = new MessageInfo.Builder("El tablero está congelado")!.SetText($"Toca Salir y vuelve a abrir {CarDashboardService.AppName}.")!.Build()!;
             return new NavigationTemplate.Builder().SetNavigationInfo(notice)!.SetActionStrip(new ActionStrip.Builder().AddAction(leave)!.Build()!)!.Build()!;
         }
         var button = new Action.Builder().SetTitle(_shownAction switch
@@ -77,7 +77,7 @@ internal sealed class CarDashboardScreen : Screen, ISurfaceCallback
     {
         if (_dashboard.Action != DashboardAction.None && !await _dashboard.PressAsync())
         {
-            CarToast.MakeText(CarContext!, "Abre Lector OBD2 en el teléfono y elige el adaptador", CarToast.LengthLong)!.Show();
+            CarToast.MakeText(CarContext!, $"Abre {CarDashboardService.AppName} en el teléfono y elige el adaptador", CarToast.LengthLong)!.Show();
         }
     }
 
