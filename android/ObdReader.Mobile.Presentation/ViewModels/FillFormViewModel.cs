@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ObdReader.Core.Calc;
 using ObdReader.Mobile.Presentation.Driving;
+using ObdReader.Mobile.Presentation.Receipts;
 using ObdReader.Mobile.Presentation.Services;
 using ObdReader.Mobile.Presentation.Trips;
 
@@ -25,17 +26,21 @@ public sealed partial class FillFormViewModel : ObservableObject
 
     private readonly DrivingComputer _driving;
     private readonly IDialogService _dialogs;
+    private readonly IReceiptReader _receipts;
     private readonly TimeProvider _clock;
     private readonly TankFill? _editing;
     private readonly DateTimeOffset _opened;
     private readonly double? _usualPrice;
     private readonly Action<TankFill?> _done;
 
+    // Lo que había antes de leer una factura y lo que ella puso: si se lee otra, lo de la primera se va.
+    private (string Gallons, string Cost, DateTime? Day, TimeSpan? Time) _typed, _filled;
+
     /// <param name="editing">null para uno nuevo.</param>
     /// <param name="done">Recibe el que quedó guardado, o null si se borró.</param>
-    internal FillFormViewModel(DrivingComputer driving, IDialogService dialogs, TimeProvider clock, TankFill? editing, double? usualPrice, Action<TankFill?> done)
+    internal FillFormViewModel(DrivingComputer driving, IDialogService dialogs, IReceiptReader receipts, TimeProvider clock, TankFill? editing, double? usualPrice, Action<TankFill?> done)
     {
-        (_driving, _dialogs, _clock, _editing, _usualPrice, _done) = (driving, dialogs, clock, editing, usualPrice, done);
+        (_driving, _dialogs, _receipts, _clock, _editing, _usualPrice, _done) = (driving, dialogs, receipts, clock, editing, usualPrice, done);
         Today = Local(clock.GetUtcNow()).Date;
         _opened = editing?.Date ?? clock.GetUtcNow();
         var when = Local(_opened);
@@ -83,6 +88,13 @@ public sealed partial class FillFormViewModel : ObservableObject
     [ObservableProperty]
     public partial string PriceHint { get; private set; } = string.Empty;
 
+    /// <summary>Qué se leyó en la factura y qué hay que revisar.</summary>
+    [ObservableProperty]
+    public partial string ReceiptNote { get; private set; } = "Se lee en tu teléfono. La foto no se guarda ni se envía.";
+
+    [ObservableProperty]
+    public partial bool IsReadingReceipt { get; private set; }
+
     /// <summary>Por qué no se guardó. Vacío si no hay problema.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasProblem))]
@@ -124,6 +136,68 @@ public sealed partial class FillFormViewModel : ObservableObject
         PriceHint = gallons is not > 0 ? "Opcional. Con él se calcula lo que cuesta cada viaje."
             : cost is > 0 ? $"Sale a {Money(cost.Value / gallons.Value)} por galón."
             : _usualPrice is { } price ? $"Opcional. A {Money(price)} por galón serían {Money(price * gallons.Value)}." : "Opcional. Con él se calcula lo que cuesta cada viaje.";
+    }
+
+    // ------------------------------------------------------------------ factura
+
+    /// <summary>Llena galones, costo y fecha con la foto de la factura. Los kilómetros no vienen en ella.</summary>
+    [RelayCommand(IncludeCancelCommand = true)]
+    private async Task ReadReceiptAsync(string source, CancellationToken cancel)
+    {
+        string? photo = null;
+        try
+        {
+            photo = await _receipts.GetPhotoAsync(camera: source == "camera");
+            if (photo is null || cancel.IsCancellationRequested)
+            {
+                return;
+            }
+            (IsReadingReceipt, ReceiptNote) = (true, "Leyendo la factura…");
+            var receipt = await ReceiptScanner.ScanAsync(_receipts, photo, DateOnly.FromDateTime(Today), _usualPrice, cancel);
+            if (!IsDone)
+            {
+                ReceiptNote = receipt is null ? "No encontré texto en la foto. Acércate a la factura y busca buena luz." : Fill(receipt);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            ReceiptNote = string.Empty;  // se salió de la pantalla
+        }
+        catch (Exception ex)
+        {
+            ReceiptNote = $"No se pudo leer la foto: {ex.Message}";
+        }
+        finally
+        {
+            IsReadingReceipt = false;
+            if (photo is not null)
+            {
+                _receipts.Discard(photo);
+            }
+        }
+    }
+
+    /// <returns>Qué se llenó y qué falta. Lo que no se leyó con seguridad se queda como estaba.</returns>
+    private string Fill(Receipt receipt)
+    {
+        _typed = (Gallons == _filled.Gallons ? _typed.Gallons : Gallons, Cost == _filled.Cost ? _typed.Cost : Cost, Day == _filled.Day ? _typed.Day : Day, Time == _filled.Time ? _typed.Time : Time);
+        Gallons = receipt.Gallons is null ? _typed.Gallons : Text(receipt.Gallons, "0.###");
+        Cost = receipt.Total is null ? _typed.Cost : Text(receipt.Total, "0.00");
+        bool isToday = receipt.Date == DateOnly.FromDateTime(Today);
+        Day = receipt.Date?.ToDateTime(TimeOnly.MinValue) ?? _typed.Day;
+        // El reloj de la bomba puede ir adelantado: una hora que no ha llegado no se podría guardar.
+        Time = receipt.Time?.ToTimeSpan() is { } time && !(isToday && time > Local(_clock.GetUtcNow()).TimeOfDay) ? time : _typed.Time;
+        _filled = (Gallons, Cost, Day, Time);
+
+        bool hasDiscount = receipt.Total < receipt.Gallons * receipt.Price - 1;
+        string read = receipt.Gallons is not null ? $"Leí {Gallons} galones a {Money(receipt.Price!.Value)}, {Money(receipt.Total!.Value)} en total{(hasDiscount ? " con el descuento" : string.Empty)}."
+            : receipt.Total is not null ? $"Leí el costo, {Money(receipt.Total.Value)}, pero no los galones con seguridad. Escríbelos, o toma la foto más de cerca."
+            : "No pude leer los galones y el costo con seguridad. Escríbelos, o toma la foto más de cerca, derecha y con buena luz.";
+        string when = receipt.Date is not { } date ? " La fecha no se leyó: revísala."
+            : receipt.HasOtherDates ? $" La factura trae más de una fecha y puse {Numeric(date)}: revísala."
+            : isToday ? string.Empty
+            : $" Es del {Numeric(date)}{(receipt.Time is null ? ": revisa la hora" : string.Empty)}.";
+        return $"{read}{when}{(receipt.Gallons is null ? string.Empty : " Compara con la factura y escribe los kilómetros.")}";
     }
 
     [RelayCommand]
@@ -198,6 +272,8 @@ public sealed partial class FillFormViewModel : ObservableObject
     private DateTime Local(DateTimeOffset moment) => TimeZoneInfo.ConvertTime(moment, _clock.LocalTimeZone).DateTime;
 
     private string Date(TankFill fill) => TripPeriods.LongDay(DateOnly.FromDateTime(Local(fill.Date)), DateOnly.FromDateTime(Today));
+
+    private static string Numeric(DateOnly date) => date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
 
     private static string Text(double? number, string format) => number?.ToString(format, CultureInfo.InvariantCulture) ?? string.Empty;
 

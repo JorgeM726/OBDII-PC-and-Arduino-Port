@@ -102,6 +102,7 @@ verify.ps1                verificación completa (Windows y Linux)
 .github/workflows/        la misma verificación en GitHub, con cada pull request y cada cambio en main
 tools/setup-linux.sh      instalación del entorno Linux (sesiones en la nube, CI)
 tools/android-debug.ps1   instalar, abrir, logs y capturas de la app en un teléfono por adb inalámbrico
+tools/telemetry.ps1       comprueba que el APK no envíe datos de uso (ONNX Runtime); lo usan verify.ps1 y android-release.ps1
 tools/android-release.ps1 el APK para publicar, firmado con la llave propia. La contraseña la escribe el dueño: un agente no la pide ni la maneja
 ```
 

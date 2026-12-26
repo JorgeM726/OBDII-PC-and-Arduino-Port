@@ -206,8 +206,8 @@ verde: conectado). Al pie, el botón principal; si algo está en curso o falló,
 | `ApplicationId` | `io.github.jorgem726.obdreader`; en Depuración y en la versión final de prueba, `io.github.jorgem726.obdreader.dev` |
 | `ApplicationTitle` | `Lector OBD2`; en las de prueba, `Lector OBD2 (dev)` |
 | Logo | El conector con el pulso; en las de prueba, un mapache con esa misma forma |
-| `ApplicationDisplayVersion` | `0.11.0` (respaldo, licencia y llave propia) |
-| `ApplicationVersion` | `12` |
+| `ApplicationDisplayVersion` | `0.12.0` (foto de la factura) |
+| `ApplicationVersion` | `13` |
 | `SupportedOSPlatformVersion` (minSdk) | **26** (Android 8.0) |
 | targetSdk | el que fija el workload de .NET 10 |
 
@@ -332,6 +332,18 @@ El APK de depuración queda en `android/ObdReader.Android/bin/Debug/net10.0-andr
    - [x] Vehículo → Leer la información: los contadores salen con su tope explicado (con la D-Max simulada).
    - [ ] Combustible: lo que queda en el tanque, comparado con la aguja a medio tanque y cerca de la reserva.
    - [ ] Agregar un llenado olvidado con su fecha, corregir uno y borrarlo: lo que queda y la calibración cambian con ellos.
+
+   De la foto de la factura:
+   - [x] Registrar llenado → **Elegir foto**: llena galones, costo y fecha, y dice qué revisar. No pide permisos. Tarda unos 3 s (2026-12-26, S23).
+   - [x] **Tomar foto** abre la cámara. Cancelarla no cambia nada (2026-12-26, S23).
+   - [x] Una foto tomada ahí mismo con la cámara (2026-12-26, S23, probado por el usuario).
+   - [x] En la versión final, que el compilador recorta: lee igual, en unos 2.5 s, y tampoco sale nada a internet (2026-12-26, S23).
+   - [ ] Con poca luz.
+   - [ ] Una foto de otra cosa, o de una factura borrosa: lo dice y no inventa números.
+   - [x] Salir de la pantalla mientras lee: no pasa nada raro al volver, y no queda ninguna copia de la foto (2026-12-26, S23).
+   - [x] No sale nada a internet: con la consulta del precio apagada, `adb shell dumpsys netstats detail` no cambia para la app (2026-12-26, S23). Repetirla al actualizar
+         ONNX Runtime.
+   - [ ] Con facturas propias de otras gasolineras. Anotar cuál no se leyó y qué trae distinto.
 
    Del respaldo:
    - [x] Más → Respaldo → Guardar: el archivo aparece en Descargas. Recuperarlo pregunta, dice qué trae, y la app se vuelve a abrir sola con todo.

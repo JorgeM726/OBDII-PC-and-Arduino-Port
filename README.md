@@ -35,6 +35,7 @@ medida de una **Isuzu D-Max 2015 diésel**; los códigos y los datos en vivo sir
 | **En vivo** | Relojes de RPM y velocidad, consumo, marcha, temperatura, carga y más, con mini gráficas. Con la D-Max sigue leyendo con el teléfono bloqueado. |
 | **Android Auto** | Un tablero propio en el radio, con pestañas, modo claro u oscuro y hasta seis tarjetas que tú eliges. |
 | **Viajes** | Con la D-Max, cada viaje se guarda solo mientras En vivo está leyendo: distancia, consumo, costo en quetzales y gráficas. Se ven por semana o por mes y se comparten como hoja de cálculo. |
+| **Combustible** | Tus llenados, lo que queda en el tanque y para cuántos kilómetros alcanza. Una foto de la factura llena galones, costo y fecha. |
 | **Ruta y eventos** | Si lo enciendes, dibuja por dónde fuiste, con la velocidad en colores y los frenazos y acelerones marcados. |
 | **Códigos de falla** | Confirmados, pendientes y permanentes. Los más comunes traen su explicación en español; de los demás se muestra la categoría. |
 | **Respaldo** | Todo lo tuyo en un archivo, para cambiar de teléfono o volver a instalar. |
@@ -82,7 +83,8 @@ Necesitas Android 8 o más nuevo (64 bits) y un adaptador ELM327 **Bluetooth cl�
 
 | Versión | Fecha | Lo nuevo |
 |---|---|---|
-| **0.11.0** | 2026-12-26 | Respaldo de tus datos en un archivo. Primera versión pública, con licencia GPL-3.0 y llave propia. |
+| **0.12.0** | 2026-12-26 | Foto de la factura: llena galones, costo y fecha del llenado. Se lee en el teléfono, sin internet. |
+| 0.11.0 | 2026-12-26 | Respaldo de tus datos en un archivo. Primera versión pública, con licencia GPL-3.0 y llave propia. |
 | 0.10.0 | 2026-12-25 | Historial de llenados, medidor de combustible en el radio y aviso de cuándo cambiar de marcha. |
 | 0.9.0 | 2026-12-25 | Pestañas, colores y gasto del viaje en Android Auto. Logo nuevo. Avisa si el tablero se congela. |
 | 0.8.0 | 2026-12-25 | Ruta de cada viaje, frenazos y acelerones, y la velocidad comparada con el GPS. |
@@ -96,7 +98,7 @@ Solo se publica la descarga de la última.
 - **Con un vehículo real, la app Android solo lee.** Un candado en el núcleo rechaza, antes de enviarlo, todo lo que no sea una consulta. No borra códigos ni cambia
   nada en el auto, y no hay ajuste para apagarlo.
 - **Tus datos se quedan en el teléfono.** Sin cuentas, anuncios ni estadísticas de uso. Lo único que la app busca en internet es el precio del combustible en Guatemala, y
-  se puede apagar. El respaldo de Google de tu teléfono puede incluir los viajes, pero no las rutas.
+  se puede apagar. La foto de una factura se lee en el teléfono y se borra al terminar. El respaldo de Google de tu teléfono puede incluir los viajes, pero no las rutas.
 - **La ruta está apagada** hasta que la enciendas. Se dibuja sobre una cuadrícula, sin mapa de fondo, para que ningún servidor sepa por dónde andas.
 
 ## Qué adaptador sirve

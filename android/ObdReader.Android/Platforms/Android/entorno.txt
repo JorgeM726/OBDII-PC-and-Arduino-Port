@@ -1,0 +1,2 @@
+# Variables que se ponen antes de que arranque la app. ONNX Runtime: no enviar datos de uso a Microsoft.
+ORT_DISABLE_TELEMETRY=1

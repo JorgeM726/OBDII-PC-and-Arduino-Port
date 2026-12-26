@@ -39,14 +39,15 @@ public sealed partial class FuelViewModel : ObservableObject
     private readonly DrivingComputer _driving;
     private readonly IFuelPriceSource _source;
     private readonly IDialogService _dialogs;
+    private readonly IReceiptReader _receipts;
     private readonly TimeProvider _clock;
     private DateTimeOffset _nextTry;
     private bool _wasApart, _showsAllFills;
     private double _margin;  // el que se mostraba antes de guardar un llenado
 
-    public FuelViewModel(AppSettings settings, DrivingComputer driving, IFuelPriceSource source, IDialogService dialogs, TimeProvider clock)
+    public FuelViewModel(AppSettings settings, DrivingComputer driving, IFuelPriceSource source, IDialogService dialogs, IReceiptReader receipts, TimeProvider clock)
     {
-        (_settings, _driving, _source, _dialogs, _clock) = (settings, driving, source, dialogs, clock);
+        (_settings, _driving, _source, _dialogs, _receipts, _clock) = (settings, driving, source, dialogs, receipts, clock);
         foreach (var option in Kinds)
         {
             option.IsSelected = option.Kind == settings.FuelKind;
@@ -227,7 +228,7 @@ public sealed partial class FuelViewModel : ObservableObject
 
     /// <summary>Deja listo <see cref="Form"/> para un llenado nuevo, o para corregir ese.</summary>
     public void OpenForm(FillRow? row = null) =>
-        Form = new FillFormViewModel(_driving, _dialogs, _clock, row?.Fill, PricePerGallon, saved => OnFillSaved(saved, row?.Fill));
+        Form = new FillFormViewModel(_driving, _dialogs, _receipts, _clock, row?.Fill, PricePerGallon, saved => OnFillSaved(saved, row?.Fill));
 
     /// <param name="fill">null si se borró.</param>
     /// <param name="old">El que se corrigió. null si es nuevo.</param>

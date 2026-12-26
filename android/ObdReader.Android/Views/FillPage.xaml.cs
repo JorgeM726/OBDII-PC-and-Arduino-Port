@@ -14,6 +14,20 @@ public partial class FillPage : ContentPage
     {
         InitializeComponent();
         BindingContext = _form = fuel.Form!;
+        _form.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(FillFormViewModel.ReceiptNote))
+            {
+                SemanticScreenReader.Announce(_form.ReceiptNote);
+            }
+        };
+    }
+
+    /// <summary>Se salió de la pantalla: lo que se esté leyendo ya no hace falta.</summary>
+    protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
+    {
+        base.OnNavigatedFrom(args);
+        _form.ReadReceiptCancelCommand.Execute(null);
     }
 
     private void OnFullClicked(object? sender, EventArgs e) => _form.IsFull = true;

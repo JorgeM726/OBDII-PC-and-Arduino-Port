@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using ObdReader.Core.Simulation;
 using ObdReader.Core.Transports;
 using ObdReader.Mobile.Presentation.Driving;
+using ObdReader.Mobile.Presentation.Receipts;
 using ObdReader.Mobile.Presentation.Services;
 using ObdReader.Mobile.Presentation.Trips;
 using ObdReader.Mobile.Presentation.ViewModels;
@@ -14,7 +15,7 @@ using ObdReader.Mobile.Presentation.ViewModels;
 namespace ObdReader.Mobile.Presentation.Tests;
 
 /// <summary>La app completa sin pantallas: la sesión, los seis ViewModels y servicios falsos.</summary>
-internal sealed class TestApp : IDialogService, IClipboardService, IScreenService, ITransportFactory, IBluetoothDiscovery, IBluetoothPermission, IShareService, ISettingsStore, IFuelPriceSource, IBackgroundReading, ILocationSource
+internal sealed class TestApp : IDialogService, IClipboardService, IScreenService, ITransportFactory, IBluetoothDiscovery, IBluetoothPermission, IShareService, ISettingsStore, IFuelPriceSource, IBackgroundReading, ILocationSource, IReceiptReader
 {
     private readonly SimulatorTransportFactory _simulators;
     private readonly Dictionary<ICommand, bool> _buttons = [];
@@ -36,7 +37,7 @@ internal sealed class TestApp : IDialogService, IClipboardService, IScreenServic
         Trips = trips ?? new TripStore(":memory:");
         Recorder = new TripRecorder(settings, Trips, Session.Log);
         Driving = new DrivingComputer(settings, Recorder, clock ?? TimeProvider.System);
-        Fuel = new FuelViewModel(settings, Driving, this, this, clock ?? TimeProvider.System);
+        Fuel = new FuelViewModel(settings, Driving, this, this, this, clock ?? TimeProvider.System);
         Clock = clock ?? TimeProvider.System;
         Routes = routes ?? new RouteStore(":memory:");
         Route = new RouteRecorder(settings, Routes, Recorder, Driving, this, Session.Log, Clock);
@@ -111,6 +112,31 @@ internal sealed class TestApp : IDialogService, IClipboardService, IScreenServic
     public List<bool> BackgroundRequests { get; } = [];
 
     void IBackgroundReading.SetRunning(bool running) => BackgroundRequests.Add(running);
+
+    /// <summary>Lo que el lector ve en la foto de la factura. null = el usuario no toma ninguna.</summary>
+    public Func<PhotoArea?, PhotoText>? Receipt { get; set; }
+
+    /// <summary>Copias de trabajo que siguen en el teléfono.</summary>
+    public List<string> Photos { get; } = [];
+
+    Task<string?> IReceiptReader.GetPhotoAsync(bool camera)
+    {
+        if (Receipt is null)
+        {
+            return Task.FromResult<string?>(null);
+        }
+        Photos.Add(camera ? "camara.jpg" : "galeria.jpg");
+        return Task.FromResult<string?>(Photos[^1]);
+    }
+
+    async Task<PhotoText> IReceiptReader.ReadAsync(string photo, PhotoArea? area, CancellationToken cancel)
+    {
+        await Task.Yield();
+        cancel.ThrowIfCancellationRequested();
+        return Receipt!(area);
+    }
+
+    void IReceiptReader.Discard(string photo) => Photos.Remove(photo);
 
     private TimeProvider Clock { get; }
 

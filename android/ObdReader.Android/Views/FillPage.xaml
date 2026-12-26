@@ -18,6 +18,18 @@
             <VerticalStackLayout Padding="20,0,20,20" Spacing="12">
                 <Border Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="8">
+                        <Label Style="{StaticResource Strong}" Text="Llenar con la factura" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button Style="{StaticResource SecondaryButton}" Text="Tomar foto" Command="{Binding ReadReceiptCommand}" CommandParameter="camera" />
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Text="Elegir foto" Command="{Binding ReadReceiptCommand}" CommandParameter="gallery" />
+                        </Grid>
+                        <ActivityIndicator IsRunning="{Binding IsReadingReceipt}" IsVisible="{Binding IsReadingReceipt}" Color="{StaticResource Accent}" />
+                        <Label Style="{StaticResource Hint}" Text="{Binding ReceiptNote}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
                         <Border Style="{StaticResource Card}" Padding="4" BackgroundColor="{AppThemeBinding Light={StaticResource PageLight}, Dark={StaticResource PageDark}}">
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
                                 <Button Style="{StaticResource SegmentButton}" Text="Tanque lleno" Clicked="OnFullClicked">
