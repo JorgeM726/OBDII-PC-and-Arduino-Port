@@ -21,6 +21,8 @@
   pruebas C++ compilan en `C:\Tools\_build`. Para herramientas nuevas, compila o instala en `C:\Tools`.
 - **App Android en el teléfono del usuario** (Samsung Galaxy S23, adb inalámbrico): sigue
   `docs/ANDROID-DEBUG.md`.
+  - **La app publicada (`io.github.jorgem726.obdreader`) tiene los datos reales del usuario: nunca la desinstales, borres sus datos ni instales encima.** Las
+    pruebas van en la de depuración (`….dev`), que convive con ella y es la que usa el script.
   - Usa siempre `pwsh tools/android-debug.ps1 … -Seconds N` o `-Dump`, nunca el modo que sigue el log sin fin.
   - Las capturas (`screenshot`) quedan en `.debug/screenshots/` y puedes abrirlas con Read.
   - Si el teléfono no está conectado, pídele al usuario que active la depuración inalámbrica y corre `connect`.

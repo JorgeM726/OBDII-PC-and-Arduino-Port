@@ -47,7 +47,7 @@ Remove-Item "$source.zip"
 $project = Join-Path $source 'android/ObdReader.Android/ObdReader.Android.csproj'
 $version = ([xml](Get-Content $project -Raw)).Project.PropertyGroup.ApplicationDisplayVersion | Where-Object { $_ } | Select-Object -First 1
 if ($TestKey) {
-    # Para probar la versión final sin la llave propia: queda firmada con la de desarrollo y no se publica.
+    # Para probar la versión final sin la llave propia: queda firmada con la de desarrollo y con el ID de pruebas (….dev), al lado de la publicada.
     $env:OBDREADER_KEYSTORE = ''
 }
 else {
@@ -63,7 +63,7 @@ try {
         $env:TMP = $env:TEMP = (New-Item -ItemType Directory -Force (Join-Path (Split-Path $source -Parent) 'tmp')).FullName
     }
     # Sin símbolos y con las rutas cambiadas: si no, el APK lleva escrita la carpeta de esta PC.
-    & $dotnet publish $project -c Release -f net10.0-android -p:DebugType=none -p:DebugSymbols=false "-p:PathMap=$source=/obdreader" -v quiet -nologo
+    & $dotnet publish $project -c Release -f net10.0-android -p:DebugType=none -p:DebugSymbols=false "-p:PathMap=$source=/obdreader" "-p:TestBuild=$([bool]$TestKey)" -v quiet -nologo
     if ($LASTEXITCODE -ne 0) { throw 'La compilación falló.' }
 }
 finally {
@@ -77,6 +77,7 @@ $certificate = & (Join-Path $signer.FullName ($IsWindows ? 'apksigner.bat' : 'ap
 if ($LASTEXITCODE -ne 0) { throw "La firma no es válida: $certificate" }
 $isDevelopment = [bool]($certificate -match 'Android Debug')
 if ($isDevelopment -ne [bool]$TestKey) { throw 'El APK no quedó firmado con la llave que se pidió.' }
+if (($apk.Name -like '*.dev-Signed.apk') -ne [bool]$TestKey) { throw "El APK no lleva el ID que toca: $($apk.Name)" }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [IO.Compression.ZipFile]::OpenRead($apk.FullName)

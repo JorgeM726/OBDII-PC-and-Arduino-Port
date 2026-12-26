@@ -70,7 +70,7 @@ public sealed partial class TripsViewModel : ObservableObject
     private readonly IShareService _share;
     private readonly TrafficLog _log;
     private readonly TimeProvider _clock;
-    private const string MissingPermission = "Falta el permiso de ubicación precisa. Apaga y enciende esto para pedirlo otra vez, o dalo en Ajustes → Aplicaciones → Lector OBD2 → Permisos.";
+    private const string MissingPermission = "Falta el permiso de ubicación precisa. Apaga y enciende esto para pedirlo otra vez, o dalo en los ajustes de Android, en los permisos de esta app.";
 
     private int _pages;
     private double _calibration = 1;  // la de la última vez que se leyó la lista

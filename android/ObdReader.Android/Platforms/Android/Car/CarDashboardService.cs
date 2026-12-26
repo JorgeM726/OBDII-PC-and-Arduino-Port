@@ -11,10 +11,16 @@ namespace ObdReader.Mobile.Car;
 /// La puerta de entrada de Android Auto. Va como app de navegación porque es la única clase de app a la que Google le deja dibujar su
 /// propia pantalla (docs/ANDROID.md §10.1).
 /// </summary>
-[Service(Name = "io.github.jorgem726.obdreader.CarDashboardService", Exported = true, Label = "Lector OBD2")]
+[Service(Name = "io.github.jorgem726.obdreader.CarDashboardService", Exported = true, Label = CarDashboardService.AppName)]
 [IntentFilter(["androidx.car.app.CarAppService"], Categories = ["androidx.car.app.category.NAVIGATION"])]
 public sealed class CarDashboardService : CarAppService
 {
+#if DEV_APP
+    internal const string AppName = "Lector OBD2 (dev)";  // para distinguirla en el radio de la publicada
+#else
+    internal const string AppName = "Lector OBD2";
+#endif
+
     public override HostValidator CreateHostValidator() =>
         (ApplicationInfo!.Flags & ApplicationInfoFlags.Debuggable) != 0
             ? HostValidator.AllowAllHostsValidator!
