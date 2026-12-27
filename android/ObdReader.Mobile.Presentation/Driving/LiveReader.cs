@@ -331,20 +331,18 @@ public sealed class LiveReader
             Fail(reading.Pid, reading.Display, reading.Unit, reading.Ecu);  // texto (estado), o respuesta incompleta
             return;
         }
-        LiveValue value;
+        var value = Format(reading, number);
         if (DMax2015.Labels.TryGetValue(reading.Pid, out var label))
         {
-            double scaled = number * label.Factor;
-            value = new(scaled.ToString("N" + label.Decimals, Numbers), label.Unit, number);
-            History.Add(reading.Pid, Now, scaled);
-        }
-        else
-        {
-            value = new(reading.Display, reading.Unit, number);
+            History.Add(reading.Pid, Now, number * label.Factor);
         }
         _values[reading.Pid] = value;
         Read?.Invoke(new LiveReading(reading.Pid, value, value.Shown, reading.Ecu));
     }
+
+    /// <summary>Con la unidad y los decimales con que se muestra en la app.</summary>
+    internal static LiveValue Format(PidReading reading, double number) => DMax2015.Labels.TryGetValue(reading.Pid, out var label)
+        ? new((number * label.Factor).ToString("N" + label.Decimals, Numbers), label.Unit, number) : new(reading.Display, reading.Unit, number);
 
     /// <summary>En la lista cabe la explicación; en un reloj o una tarjeta, una raya. Nunca el número anterior.</summary>
     private void Fail(int pid, string why, string unit = "", string ecu = "")

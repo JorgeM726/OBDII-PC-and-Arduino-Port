@@ -322,13 +322,13 @@ public sealed partial class FuelViewModel : ObservableObject
             return;
         }
         double driven = typed - last.Odometer, measured = book.Measured.Kilometers - last.MeasuredKilometers;
-        if (driven < 0 || FillFormViewModel.IsShort(driven, measured) || driven > FillFormViewModel.FarKilometers)
+        if (driven < 0 || FillFormViewModel.IsShort(driven, measured) || driven > FillBook.FarKilometers)
         {
             TankMessage = $"No se cambió: en el último llenado el tablero marcaba {Kilometers(last.Odometer)}" + (driven < 0 ? ", y no puede marcar menos."
-                : driven > FillFormViewModel.FarKilometers ? $". Serían {Kilometers(driven)} con un solo tanque." : $" y la app ya midió {Kilometers(measured)} desde entonces.");
+                : driven > FillBook.FarKilometers ? $". Serían {Kilometers(driven)} con un solo tanque." : $" y la app ya midió {Kilometers(measured)} desde entonces.");
             return;
         }
-        book.Check(typed);
+        book.Check(typed, _clock.GetUtcNow());
         TankMessage = "Corregido.";
         RefreshTank();
         Changed?.Invoke();
@@ -361,7 +361,8 @@ public sealed partial class FuelViewModel : ObservableObject
         if (state.Tank is not { } tank)
         {
             TankLeft = string.Empty;
-            TankNote = "Tu camioneta no reporta el nivel. La app lo estima desde que anotas un llenado completo.";
+            TankNote = _driving.Fills.MissesFills ? "Van demasiados kilómetros desde el último llenado: falta anotar alguno. Agrégalo con su fecha, o anota el próximo completo."
+                : "Tu camioneta no reporta el nivel. La app lo estima desde que anotas un llenado completo.";
             Gauge = null;
             return;
         }

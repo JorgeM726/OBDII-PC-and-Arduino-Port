@@ -4,6 +4,7 @@ using Android.Views;
 using Android.Widget;
 using AndroidX.AppCompat.App;
 using AndroidX.Core.View;
+using AndroidX.ViewPager2.Widget;
 using Google.Android.Material.Tabs;
 using Microsoft.Maui.Controls.Handlers.Compatibility;
 using Microsoft.Maui.Controls.Platform.Compatibility;
@@ -37,7 +38,13 @@ public sealed class BottomTabsShellRenderer : ShellRenderer
             // Siguen conectadas al ViewPager2, pero no ocupan lugar.
             header.Visibility = ViewStates.Gone;
 
-            _bar = new BottomBarView(ShellSection) { Parent = ShellContext.Shell };
+            // Al tocar, sin deslizar: con la app recién abierta, el deslizamiento a una página que apenas se está creando a veces se pasaba a la siguiente.
+            var pager = Find<ViewPager2>(group);
+            _bar = new BottomBarView(ShellSection, content =>
+            {
+                pager?.SetCurrentItem(ShellSection.Items.IndexOf(content), smoothScroll: false);
+                ShellSection.CurrentItem = content;
+            }) { Parent = ShellContext.Shell };
             var bar = _bar.ToPlatform(maui);
             var frame = new LinearLayout(Context) { Orientation = Orientation.Vertical };
             frame.AddView(pages, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1));

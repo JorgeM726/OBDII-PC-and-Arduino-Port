@@ -79,7 +79,7 @@ public sealed partial class BackupViewModel(
     }
 
     private static string Describe(BackupInfo info) =>
-        $"{Count(info.Trips, "viaje", "viajes")} y {Count(info.Fills, "llenado", "llenados")}{(info.HasRoutes ? ", con sus rutas" : string.Empty)}";
+        $"{Count(info.Trips, "viaje", "viajes")}{(info.Services > 0 ? "," : " y")} {Count(info.Fills, "llenado", "llenados")}{(info.Services > 0 ? $" y {Count(info.Services, "mantenimiento", "mantenimientos")}" : string.Empty)}{(info.HasRoutes ? ", con sus rutas" : string.Empty)}";
 
     private static string Count(int number, string one, string many) => number == 1 ? $"1 {one}" : $"{number} {many}";
 }

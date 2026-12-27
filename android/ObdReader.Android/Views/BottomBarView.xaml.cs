@@ -7,12 +7,14 @@ namespace ObdReader.Mobile.Views;
 public partial class BottomBarView : ContentView
 {
     private readonly ShellSection _section;
+    private readonly Action<ShellContent> _open;
     private readonly List<(ShellContent Content, View Item, Border Pill, Path Icon, Label Title)> _items = [];
 
-    public BottomBarView(ShellSection section)
+    /// <param name="open">Cómo se pasa a una sección al tocarla.</param>
+    public BottomBarView(ShellSection section, Action<ShellContent> open)
     {
         InitializeComponent();
-        _section = section;
+        (_section, _open) = (section, open);
         foreach (var content in section.Items)
         {
             AddItem(content);
@@ -53,7 +55,7 @@ public partial class BottomBarView : ContentView
         var title = new Label { Text = content.Title, FontSize = 12, FontAutoScalingEnabled = false, LineBreakMode = LineBreakMode.NoWrap, HorizontalTextAlignment = TextAlignment.Center };
         var item = new VerticalStackLayout { Spacing = 2, Children = { pill, title }, Padding = new Thickness(0, 4) };
         var tap = new TapGestureRecognizer();
-        tap.Tapped += (_, _) => _section.CurrentItem = content;
+        tap.Tapped += (_, _) => _open(content);
         item.GestureRecognizers.Add(tap);
         Grid.SetColumn(item, _items.Count);
         Items.Children.Add(item);

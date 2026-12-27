@@ -7,7 +7,7 @@
              x:Class="ObdReader.Mobile.Views.DtcPage"
              x:DataType="vm:DtcViewModel"
              Title="Códigos">
-    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid RowDefinitions="Auto,*,Auto,Auto">
         <views:HeaderView Title="Códigos" Session="{Binding Session}" />
 
         <!-- Sin leer todavía, o sin fallas: un solo mensaje, al centro. -->
@@ -90,7 +90,7 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
                 <Label Style="{StaticResource Hint}" Margin="4,0"
-                       Text="Confirmado: enciende la luz de falla. Pendiente: el auto lo vio, pero todavía no lo confirma. Permanente: desaparece solo cuando el auto comprueba la reparación." />
+                       Text="Confirmado: la computadora ya comprobó la falla; casi siempre enciende la luz. Pendiente: el auto lo vio, pero todavía no lo confirma. Permanente: desaparece solo cuando el auto comprueba la reparación." />
                 <Label Style="{StaticResource Hint}" Margin="4,0,4,8" IsVisible="{Binding Session.IsReadOnly}" Text="Con un vehículo real la app no borra códigos." />
                 <!-- Solo con el simulador. -->
                 <Button Style="{StaticResource SecondaryButton}" Text="Borrar códigos…" Command="{Binding ClearCommand}" IsVisible="False">
@@ -107,7 +107,8 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <views:FooterView Grid.Row="2" Session="{Binding Session}">
+        <Button Grid.Row="2" Style="{StaticResource SecondaryButton}" Margin="20,10,20,0" Text="Informe para el mecánico" SemanticProperties.Hint="Un PDF con los códigos y las lecturas" Clicked="OnReportClicked" />
+        <views:FooterView Grid.Row="3" Session="{Binding Session}">
             <Button Text="Leer de nuevo" Command="{Binding ReadCommand}">
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding State}" Value="{x:Static vm:DtcState.NotRead}">

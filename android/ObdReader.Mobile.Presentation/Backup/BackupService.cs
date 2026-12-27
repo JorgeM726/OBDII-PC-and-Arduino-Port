@@ -7,10 +7,10 @@ using ObdReader.Mobile.Presentation.Trips;
 namespace ObdReader.Mobile.Presentation.Backup;
 
 /// <summary>Qué trae un respaldo.</summary>
-public sealed record BackupInfo(DateTimeOffset Date, int Trips, int Fills, bool HasRoutes);
+public sealed record BackupInfo(DateTimeOffset Date, int Trips, int Fills, bool HasRoutes, int Services = 0);
 
 /// <summary>
-/// Un archivo .zip con todo lo del usuario: viajes, rutas, llenados y ajustes. Recuperarlo se hace en dos pasos: aquí se comprueba y se deja preparado, y
+/// Un archivo .zip con todo lo del usuario: viajes, rutas, llenados, mantenimientos y ajustes. Recuperarlo se hace en dos pasos: aquí se comprueba y se deja preparado, y
 /// al volver a abrir la app se pone en su lugar antes de que nadie use los datos. Si algo se corta a medias, se termina la próxima vez.
 /// </summary>
 public sealed class BackupService(AppSettings settings, TripStore trips, RouteStore routes, string folder, string appVersion, TimeProvider clock)
@@ -36,7 +36,7 @@ public sealed class BackupService(AppSettings settings, TripStore trips, RouteSt
             string tripsCopy = Path.Combine(work, TripsFile), routesCopy = Path.Combine(work, RoutesFile);
             trips.CopyTo(tripsCopy);
             routes.CopyTo(routesCopy);
-            var info = new BackupInfo(clock.GetUtcNow(), trips.List().Count, settings.Fills.Count, routes.Any());
+            var info = new BackupInfo(clock.GetUtcNow(), trips.List().Count, settings.Fills.Count, routes.Any(), settings.Services.Count);
             using var zip = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true);
             Write(zip, ManifestFile, JsonSerializer.SerializeToUtf8Bytes(new Manifest(App, Format, appVersion, info.Date, info.HasRoutes), BackupJson.Default.Manifest));
             Write(zip, SettingsFile, JsonSerializer.SerializeToUtf8Bytes(settings.Export(), BackupJson.Default.DictionaryStringString));
@@ -90,7 +90,7 @@ public sealed class BackupService(AppSettings settings, TripStore trips, RouteSt
             {
                 return Refuse("El respaldo está dañado, o es de una versión más nueva. No se cambió nada.");
             }
-            return (new BackupInfo(manifest.Date, count.Value, AppSettings.CountFills(saved), manifest.HasRoutes), string.Empty);
+            return (new BackupInfo(manifest.Date, count.Value, AppSettings.CountFills(saved), manifest.HasRoutes, AppSettings.CountServices(saved)), string.Empty);
         }
         catch (Exception ex) when (ex is InvalidDataException or JsonException or IOException or NotSupportedException)
         {

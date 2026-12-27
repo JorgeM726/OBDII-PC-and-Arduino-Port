@@ -18,9 +18,6 @@ public sealed partial class FillFormViewModel : ObservableObject
     /// </summary>
     internal static bool IsShort(double driven, double measured) => driven + 1 < measured * 0.9;
 
-    /// <summary>Nadie anda más con un solo tanque.</summary>
-    internal const double FarKilometers = 3000;
-
     /// <summary>Al tanque le puede caber algo más de lo que dice el manual.</summary>
     private const double Overfill = 1.2;
 
@@ -246,7 +243,7 @@ public sealed partial class FillFormViewModel : ObservableObject
     private string? Doubt(TankFill fill, TankFill? before)
     {
         double? price = fill.Cost / fill.Gallons;
-        return before is not null && fill.Odometer - before.Odometer > FarKilometers ? $"Son {FuelViewModel.Kilometers(fill.Odometer - before.Odometer)} desde el llenado anterior."
+        return before is not null && fill.Odometer - before.Odometer > FillBook.FarKilometers ? $"Son {FuelViewModel.Kilometers(fill.Odometer - before.Odometer)} desde el llenado anterior."
             : _driving.Fills.Fills.Any(f => f != _editing && f.Odometer == fill.Odometer) ? $"Ya hay un llenado con {FuelViewModel.Kilometers(fill.Odometer)}. Si es el mismo, tócalo en la lista para corregirlo."
             : price is < 10 or > 100 ? $"El galón sale a {Money(price.Value)}."
             : null;

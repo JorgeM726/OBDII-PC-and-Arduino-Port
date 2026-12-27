@@ -315,7 +315,8 @@ Un parcial no calibra por sí solo, porque no se sabe cuánto había: cuenta al 
   20 km. Los 200 km de peso evitan que una bajada larga duplique la autonomía.
 - `autonomía = (quedan − reserva) × rendimiento ÷ (1 ± e)`, sin bajar de 0: si gasta más de lo estimado, también rinde menos. Reserva: el 10 % de la capacidad. Sin
   rendimiento conocido es 0, y la interfaz dice que todavía no se sabe.
-- La interfaz dice que es una estimación y que no reemplaza la aguja ni la luz de reserva.
+- La interfaz dice que es una estimación y que no reemplaza la aguja ni la luz de reserva. Si el tablero muestra más de 3000 km desde el último llenado, falta anotar alguno: no
+  dice cuánto queda.
 
 ### 10.6 Frenazos y acelerones
 
@@ -353,3 +354,15 @@ remolca. La interfaz no usa rojo ni sonido.
 
 Ajustada con dos recorridos reales de la D-Max (34.9 km, 65 min): 10 avisos de subir y 1 de bajar, este en una subida en 5ª a 59 km/h con 83 % de carga. Con los
 umbrales de antes, 32 avisos, casi todos con carga 0 en bajadas.
+
+### 10.9 Mantenimiento
+
+Cuánto falta para una revisión que toca cada tantos kilómetros o cada tanto tiempo, lo que ocurra primero. No se le pregunta nada al vehículo.
+
+- **Kilometraje de ahora:** lo último que se leyó en el tablero (un llenado, una corrección) más los km medidos desde entonces. Es lo mínimo: lo que se manejó sin leer
+  aparece al volver a mirar el tablero.
+- `progreso = máx(km desde la última vez ÷ cada cuántos km, días ÷ cada cuántos días)`, sin bajar de 0. Lo que no se sabe, o no aplica, no cuenta. Si no hay con qué contar, no se
+  dice nada: una revisión sin registro no está vencida.
+- **Toca:** faltan 0 km o menos, o 0 días o menos. **Pronto:** faltan 1000 km o 30 días, sin pasar del último 20 % del intervalo.
+
+Los intervalos salen del manual de cada vehículo y se guardan como datos, aparte de este cálculo.

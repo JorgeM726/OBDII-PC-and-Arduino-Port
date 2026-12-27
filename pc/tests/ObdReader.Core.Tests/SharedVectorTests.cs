@@ -28,6 +28,7 @@ public class SharedVectorTests
     public static TheoryData<string[]> Shift => Vectors.Data("shift.txt");
     public static TheoryData<string[]> Harsh => Vectors.Data("harsh_events.txt");
     public static TheoryData<string[]> Speed => Vectors.Data("speed_check.txt");
+    public static TheoryData<string[]> MaintenanceData => Vectors.Data("maintenance.txt");
     public static TheoryData<string[]> TripData => Vectors.Data("trip.txt");
     public static TheoryData<string[]> Gear => Vectors.Data("gear.txt");
 
@@ -153,6 +154,17 @@ public class SharedVectorTests
         Assert.Equal((int.Parse(f[1], CultureInfo.InvariantCulture), used), (check.Totals.Count, check.Totals.Count));
         AssertClose(f[2], check.Ratio, 0.0001);
         Assert.Equal(check.Ratio, new SpeedCheck(check.Totals).Ratio);  // se puede guardar y seguir
+    }
+
+    [Theory, MemberData(nameof(MaintenanceData))]
+    public void Maintenance_due(string[] f)
+    {
+        static double? Known(string text) => text == "-" ? null : Num(text);
+        var check = Maintenance.Check(Known(f[0]), Known(f[1]), Known(f[2]), Known(f[3]));
+        Assert.Equal(f[7], check?.State switch { null => "-", MaintenanceState.Fine => "BIEN", MaintenanceState.Soon => "PRONTO", _ => "TOCA" });
+        AssertClose(f[4], check?.Progress, 0.00001);
+        AssertClose(f[5], check?.KilometersLeft, 0.001);
+        AssertClose(f[6], check?.DaysLeft, 0.001);
     }
 
     [Theory, MemberData(nameof(TripData))]

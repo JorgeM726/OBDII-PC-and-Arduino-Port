@@ -110,6 +110,19 @@ class Trip {
   float maxSpeed_ = 0, maxRpm_ = 0;
 };
 
+// Una revisión que toca cada tantos km o cada tanto tiempo, lo que ocurra primero (spec §10.9).
+enum class MaintenanceState : unsigned char { Unknown, Fine, Soon, Due };
+
+struct MaintenanceCheck {
+  MaintenanceState state;                       // Unknown si no hay con qué contar
+  float progress;                               // 0 = recién hecha, 1 = ya toca. Pasa de 1 si está vencida
+  bool byKilometers, byDays;                    // si se cuenta por eso
+  float kilometersLeft, daysLeft;               // negativos si se pasó
+};
+
+// `every…`: cada cuánto toca; 0 si no va por eso. `…Known`: si se sabe cuánto pasó desde la última vez.
+MaintenanceCheck checkMaintenance(float everyKilometers, bool kilometersKnown, float kilometers, float everyDays, bool daysKnown, float days);
+
 // Lo que hay que saber de una caja manual para estimar la marcha (spec §10.4).
 struct GearboxSpec {
   const float* ratios;  // de la 1ª en adelante; la directa es 1

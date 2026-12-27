@@ -235,6 +235,22 @@ bool SpeedCheck::add(double seconds, float vehicleKmh, float gpsKmh) {
   return true;
 }
 
+MaintenanceCheck checkMaintenance(float everyKilometers, bool kilometersKnown, float kilometers, float everyDays, bool daysKnown, float days) {
+  const float kSoonKilometers = 1000, kSoonDays = 30, kSoonShare = 0.2f;
+  MaintenanceCheck check = {MaintenanceState::Unknown, 0, everyKilometers > 0 && kilometersKnown, everyDays > 0 && daysKnown, 0, 0};
+  if (!check.byKilometers && !check.byDays) return check;
+  check.state = MaintenanceState::Fine;
+  auto count = [&](float every, float passed, float soon, float& left) {
+    left = every - passed;
+    check.progress = larger(check.progress, passed / every);
+    if (left <= 0) check.state = MaintenanceState::Due;
+    else if (check.state == MaintenanceState::Fine && left <= soon && left <= every * kSoonShare) check.state = MaintenanceState::Soon;
+  };
+  if (check.byKilometers) count(everyKilometers, kilometers, kSoonKilometers, check.kilometersLeft);
+  if (check.byDays) count(everyDays, days, kSoonDays, check.daysLeft);
+  return check;
+}
+
 void Trip::add(double seconds, float rpm, float speedKmh, float litersPerHour) {
   maxSpeed_ = larger(maxSpeed_, speedKmh);
   maxRpm_ = larger(maxRpm_, rpm);

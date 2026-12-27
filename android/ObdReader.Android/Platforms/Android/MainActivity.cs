@@ -1,4 +1,5 @@
 using Android.App;
+using Android.Content;
 using Android.Content.PM;
 using Android.Content.Res;
 using Android.OS;
@@ -6,6 +7,7 @@ using AndroidX.Activity.Result;
 using AndroidX.Activity.Result.Contract;
 using AndroidX.Core.View;
 using Microsoft.Maui.Platform;
+using ObdReader.Mobile.Services;
 
 namespace ObdReader.Mobile;
 
@@ -57,6 +59,26 @@ public class MainActivity : MauiAppCompatActivity
         _camera = RegisterForActivityResult(new ActivityResultContracts.TakePicture(), new PhotoResult(r => r is Java.Lang.Boolean taken && taken.BooleanValue() ? _destination : null));
         _gallery = RegisterForActivityResult(new ActivityResultContracts.PickVisualMedia(), new PhotoResult(r => r as Android.Net.Uri));
         MatchSystemBars(Resources?.Configuration);
+        if (savedInstanceState is null)
+        {
+            OpenFromNotice(Intent);  // recreada no: el aviso ya se atendió
+        }
+    }
+
+    protected override void OnNewIntent(Intent? intent)
+    {
+        base.OnNewIntent(intent);
+        OpenFromNotice(intent);
+    }
+
+    private static void OpenFromNotice(Intent? intent)
+    {
+        // Al volver por Recientes, Android entrega otra vez el intent con que se abrió: no es que se haya tocado el aviso.
+        if (intent?.Action == AndroidUpkeepNotifier.OpenAction && !intent.Flags.HasFlag(ActivityFlags.LaunchedFromHistory))
+        {
+            App.WantsUpkeep = true;
+            _ = App.OpenUpkeepAsync();
+        }
     }
 
     public override void OnConfigurationChanged(Configuration newConfig)

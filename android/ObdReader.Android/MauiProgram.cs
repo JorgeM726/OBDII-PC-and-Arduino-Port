@@ -4,6 +4,7 @@ using ObdReader.Mobile.Presentation.Backup;
 using ObdReader.Mobile.Presentation.Driving;
 using ObdReader.Mobile.Presentation.Services;
 using ObdReader.Mobile.Presentation.Trips;
+using ObdReader.Mobile.Presentation.Upkeep;
 using ObdReader.Mobile.Presentation.ViewModels;
 using ObdReader.Mobile.Navigation;
 using ObdReader.Mobile.Services;
@@ -28,6 +29,7 @@ public static class MauiProgram
         // Sin la raya de Android debajo: estos campos ya van dentro de una tarjeta.
         PickerHandler.Mapper.AppendToMapping("NoUnderline", (handler, _) => handler.PlatformView.Background = null);
         EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, _) => handler.PlatformView.Background = null);
+        EditorHandler.Mapper.AppendToMapping("NoUnderline", (handler, _) => handler.PlatformView.Background = null);
         DatePickerHandler.Mapper.AppendToMapping("NoUnderline", (handler, _) => handler.PlatformView.Background = null);
         TimePickerHandler.Mapper.AppendToMapping("NoUnderline", (handler, _) => handler.PlatformView.Background = null);
         builder.ConfigureFonts(fonts =>
@@ -69,6 +71,12 @@ public static class MauiProgram
         builder.Services.AddSingleton<DrivingComputer>();
         builder.Services.AddSingleton<IReceiptReader, AndroidReceiptReader>();
         builder.Services.AddSingleton<FuelViewModel>();
+        builder.Services.AddSingleton<IReportFile, AndroidReportFile>();
+        builder.Services.AddSingleton<ReportViewModel>();
+        builder.Services.AddSingleton<IUpkeepNotifier, AndroidUpkeepNotifier>();
+        builder.Services.AddSingleton<UpkeepBook>();
+        builder.Services.AddSingleton<UpkeepReminder>();
+        builder.Services.AddSingleton<UpkeepViewModel>();
         builder.Services.AddSingleton<IBackgroundReading, AndroidBackgroundReading>();
         builder.Services.AddSingleton<LiveReader>();
         builder.Services.AddSingleton<CarDashboard>();
@@ -100,6 +108,14 @@ public static class MauiProgram
         Routing.RegisterRoute(TripsPage.Route, typeof(TripsPage));
         builder.Services.AddTransient<TripPage>();
         Routing.RegisterRoute(TripPage.Route, typeof(TripPage));
+        builder.Services.AddTransient<UpkeepPage>();
+        Routing.RegisterRoute(UpkeepPage.Route, typeof(UpkeepPage));
+        builder.Services.AddTransient<UpkeepItemPage>();
+        Routing.RegisterRoute(UpkeepItemPage.Route, typeof(UpkeepItemPage));
+        builder.Services.AddTransient<ServicePage>();
+        Routing.RegisterRoute(ServicePage.Route, typeof(ServicePage));
+        builder.Services.AddTransient<ReportPage>();
+        Routing.RegisterRoute(ReportPage.Route, typeof(ReportPage));
 
         return builder.Build();
     }

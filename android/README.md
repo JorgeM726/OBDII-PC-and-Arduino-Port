@@ -19,6 +19,8 @@ App Android (.NET MAUI, `net10.0-android`) con las mismas funciones que la app d
 | **M8** | Frenazos y acelerones, ruta sobre una cuadrícula, velocidad contra el GPS | Hecho. La ruta mide lo mismo que el viaje; falta con el teléfono bloqueado |
 | Combustible | Historial de llenados, medidor en Android Auto, marcha recomendada y más datos por viaje (0.10.0) | Hecho y visto en el S23. Falta verlo en la D-Max |
 | Respaldo | Guardar y recuperar todo en un archivo; licencia y firma propias (0.11.0) | Hecho |
+| Mantenimiento | Qué toca y qué está vencido según el manual, cómo se hace, historial y avisos en el teléfono y en Android Auto (0.13.0) | En pruebas |
+| Informe | PDF para el mecánico con códigos, lecturas y mantenimiento (0.13.0) | En pruebas |
 | Factura | Llenar galones, costo y fecha con una foto, leída en el teléfono (0.12.0) | Hecho. Probado con cinco facturas; faltan más |
 
 **Con un vehículo real la app es de solo lectura.** El núcleo rechaza, antes de enviarlo, todo lo que no sea una consulta: no se
@@ -38,7 +40,7 @@ ObdReader.Android/                    app MAUI: páginas XAML, servicios de la p
   Resources/Styles/                   colores (claro y oscuro), textos e íconos
 ObdReader.Mobile.Presentation/        net10.0 sin MAUI
   ObdSession.cs                       la conexión y el estado que comparten las secciones
-  AppSettings.cs                      lo que la app recuerda (última conexión, vista, parámetros marcados, viaje, caja, precios y llenados)
+  AppSettings.cs                      lo que la app recuerda (última conexión, vista, parámetros marcados, viaje, caja, precios, llenados y mantenimientos)
   TrafficLog.cs, LogExport.cs         registro del tráfico (últimas 20 000 líneas) y archivo para compartir
   Transports/SppTransport.cs          Bluetooth clásico sin lo que depende de Android: métodos, tiempos, lectura, desconexión
   ViewModels/                         uno por sección, terminal y registro + ProtocolOptions
@@ -47,6 +49,9 @@ ObdReader.Mobile.Presentation/        net10.0 sin MAUI
                                       computador de viaje (fórmulas del núcleo, spec §10) y el precio del combustible
   Trips/                              los viajes guardados: base SQLite (TripStore), quién los va guardando (TripRecorder), semanas y gráficas; la ruta
                                       (RouteStore, RouteRecorder) y su dibujo (TripRoute)
+  Vehicles/DMaxUpkeep.cs              el programa de mantenimiento del manual, como datos, con explicaciones propias
+  Upkeep/                             lo que se ha hecho y lo que toca (UpkeepBook), cuándo se avisa (UpkeepReminder) y cómo se dice
+  Report/                             el informe para el mecánico: qué se lee (ReportReader) y cómo se cuenta (ReportBuilder)
   Receipts/                           la foto de la factura: de los trozos de texto a renglones, y de ahí a galones, costo y fecha
   Services/                           interfaces de la plataforma + SimulatorTransportFactory
 ObdReader.Mobile.Presentation.Tests/  xUnit: los ViewModels contra el simulador, sin emulador (Windows y Linux)

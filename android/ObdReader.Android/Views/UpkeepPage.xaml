@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ObdReader.Mobile.Presentation.ViewModels;assembly=ObdReader.Mobile.Presentation"
+             x:Class="ObdReader.Mobile.Views.UpkeepPage"
+             x:DataType="vm:UpkeepViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Mantenimiento">
+    <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="48,*" ColumnSpacing="4" Padding="8,14,20,10">
+            <Grid SemanticProperties.Description="Volver" MinimumHeightRequest="48">
+                <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnBackTapped" /></Grid.GestureRecognizers>
+                <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.back}" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Grid>
+            <Label Grid.Column="1" Style="{StaticResource PageTitle}" Text="Mantenimiento" VerticalOptions="Center" />
+        </Grid>
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None" Margin="20,0">
+            <CollectionView.Header>
+                <VerticalStackLayout Spacing="12" Padding="0,0,0,4">
+                    <Border Style="{StaticResource Card}" IsVisible="{Binding IsMuted}">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="Los avisos están apagados: si algo toca, solo lo verás aquí." />
+                            <Button Style="{StaticResource SecondaryButton}" Text="Encender los avisos" Command="{Binding AllowNoticesCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <VerticalStackLayout>
+                                    <Label Style="{StaticResource Hint}" Text="El tablero debe marcar" />
+                                    <Label Style="{StaticResource Number}" FontSize="30" FontAutoScalingEnabled="False" Text="{Binding Odometer}" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Text="{Binding OdometerAction}" SemanticProperties.Description="{Binding OdometerAction, StringFormat='{0} los kilómetros del tablero'}" Command="{Binding CorrectOdometerCommand}" VerticalOptions="Center" />
+                            </Grid>
+                            <Label Style="{StaticResource Hint}" Text="{Binding OdometerNote}" />
+                            <Button Text="Registrar un servicio" SemanticProperties.Hint="Marca juntas todas las cosas que se hicieron" Clicked="OnServiceClicked" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <!-- Aquí arriba: al cambiar algo puede cambiar qué toca, y la lista vuelve al principio. -->
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" SemanticProperties.Hint="Toca para cambiarlo">
+                                <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnTruckTapped" /></Grid.GestureRecognizers>
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Style="{StaticResource Strong}" Text="Tu camioneta y tus caminos" />
+                                    <Label Style="{StaticResource Hint}" Text="{Binding TruckNote}" />
+                                </VerticalStackLayout>
+                                <Path x:Name="TruckArrow" Grid.Column="1" Style="{StaticResource Chevron}" Rotation="90" />
+                            </Grid>
+                            <VerticalStackLayout x:Name="TruckPart" IsVisible="False" Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" MinimumHeightRequest="48">
+                                    <Label Text="Es 4x4" VerticalOptions="Center" />
+                                    <Switch Grid.Column="1" IsToggled="{Binding Is4x4}" VerticalOptions="Center" SemanticProperties.Description="Es 4x4" />
+                                </Grid>
+                                <BoxView Style="{StaticResource Divider}" />
+                                <Label Style="{StaticResource Hint}" Text="El manual pide revisar más seguido en estas condiciones. Con polvo, por ejemplo, el aceite se cambia cada 5,000 km y no cada 20,000." />
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Roads}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:RoadOption">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" MinimumHeightRequest="48">
+                                                <Label Text="{Binding Name}" VerticalOptions="Center" />
+                                                <Switch Grid.Column="1" IsToggled="{Binding IsOn}" VerticalOptions="Center" SemanticProperties.Description="{Binding Name}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="vm:UpkeepGroup">
+                    <Label Style="{StaticResource CardTitle}" Text="{Binding Title}" Margin="4,12,4,8" SemanticProperties.HeadingLevel="Level2" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:UpkeepRow">
+                    <Grid Padding="0,0,0,8">
+                        <Border Style="{StaticResource Card}" Padding="16,12" SemanticProperties.Description="{Binding Spoken}" SemanticProperties.Hint="Toca para ver cómo se hace, o para marcarla como hecha">
+                            <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnRowTapped" CommandParameter="{Binding .}" /></Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="7">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <Label Style="{StaticResource Strong}" FontSize="16" Text="{Binding Name}" />
+                                    <Label Grid.Column="1" Style="{StaticResource Hint}" Text="{Binding Action}" VerticalOptions="Center" />
+                                </Grid>
+                                <ProgressBar Progress="{Binding Progress}" IsVisible="{Binding HasBar}" ProgressColor="{StaticResource Accent}" HeightRequest="8">
+                                    <ProgressBar.Triggers>
+                                        <DataTrigger TargetType="ProgressBar" Binding="{Binding IsDue}" Value="True">
+                                            <Setter Property="ProgressColor" Value="{StaticResource Fault}" />
+                                        </DataTrigger>
+                                    </ProgressBar.Triggers>
+                                </ProgressBar>
+                                <Label Style="{StaticResource Hint}" Text="{Binding Left}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsDue}" Value="True">
+                                            <Setter Property="FontFamily" Value="BarlowSemiBold" />
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.Footer>
+                <Label Style="{StaticResource Hint}" Margin="4,12,4,24" Text="Los intervalos son los del manual de la D-Max 2015 con caja manual, motores 2.5 y 3.0. Las explicaciones son una ayuda: manda tu manual." />
+            </CollectionView.Footer>
+        </CollectionView>
+    </Grid>
+</ContentPage>

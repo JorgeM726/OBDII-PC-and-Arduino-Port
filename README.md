@@ -37,7 +37,8 @@ medida de una **Isuzu D-Max 2015 diésel**; los códigos y los datos en vivo sir
 | **Viajes** | Con la D-Max, cada viaje se guarda solo mientras En vivo está leyendo: distancia, consumo, costo en quetzales y gráficas. Se ven por semana o por mes y se comparten como hoja de cálculo. |
 | **Combustible** | Tus llenados, lo que queda en el tanque y para cuántos kilómetros alcanza. Una foto de la factura llena galones, costo y fecha. |
 | **Ruta y eventos** | Si lo enciendes, dibuja por dónde fuiste, con la velocidad en colores y los frenazos y acelerones marcados. |
-| **Códigos de falla** | Confirmados, pendientes y permanentes. Los más comunes traen su explicación en español; de los demás se muestra la categoría. |
+| **Códigos de falla** | Confirmados, pendientes y permanentes. Los más comunes traen su explicación en español; de los demás se muestra la categoría. Un informe en PDF para el mecánico junta los códigos, las lecturas y lo que toca de mantenimiento. |
+| **Mantenimiento** | Qué revisión o cambio toca según el manual de la D-Max, por kilómetros o por tiempo, y qué está vencido. Explica cómo se hacen las que puedes hacer tú, guarda el historial y avisa en el teléfono y en Android Auto. |
 | **Respaldo** | Todo lo tuyo en un archivo, para cambiar de teléfono o volver a instalar. |
 | **Vehículo** | VIN, monitores de emisiones, contadores de la computadora y los datos del momento de la falla. |
 
@@ -83,7 +84,8 @@ Necesitas Android 8 o más nuevo (64 bits) y un adaptador ELM327 **Bluetooth cl�
 
 | Versión | Fecha | Lo nuevo | Descarga |
 |---|---|---|---|
-| **0.12.0** | 2026-12-26 | Foto de la factura: llena galones, costo y fecha del llenado. Se lee en el teléfono, sin internet. | [APK](https://github.com/JorgeM726/OBDII-PC-and-Arduino-Port/releases/tag/android-v0.12.0) |
+| **0.13.0** | 2026-12-26 | Mantenimiento según el manual, con avisos en el teléfono y en Android Auto. Informe en PDF para el mecánico. | [APK](https://github.com/JorgeM726/OBDII-PC-and-Arduino-Port/releases/tag/android-v0.13.0) |
+| 0.12.0 | 2026-12-26 | Foto de la factura: llena galones, costo y fecha del llenado. Se lee en el teléfono, sin internet. | [APK](https://github.com/JorgeM726/OBDII-PC-and-Arduino-Port/releases/tag/android-v0.12.0) |
 | 0.11.0 | 2026-12-26 | Respaldo de tus datos en un archivo. Primera versión pública, con licencia GPL-3.0 y llave propia. | [APK](https://github.com/JorgeM726/OBDII-PC-and-Arduino-Port/releases/tag/android-v0.11.0) |
 | 0.10.0 | 2026-12-25 | Historial de llenados, medidor de combustible en el radio y aviso de cuándo cambiar de marcha. | — |
 | 0.9.0 | 2026-12-25 | Pestañas, colores y gasto del viaje en Android Auto. Logo nuevo. Avisa si el tablero se congela. | — |
@@ -142,6 +144,7 @@ está terminada cuando está en el contrato, tiene casos y pasa en las dos suite
 | Consumo de un diésel, marcha y viaje, estimados (spec §10) | en el núcleo, sin pantalla | ✅ hecho para la D-Max | en la librería |
 | Frenazos y acelerones, velocidad contra GPS, diésel que queda | en el núcleo, sin pantalla | ✅ | en la librería |
 | Viajes guardados y ruta | ❌ | ✅ | ❌ |
+| Mantenimiento: cuánto falta por km o por tiempo (spec §10.9) | en el núcleo, sin pantalla | ✅ con el programa de la D-Max | en la librería |
 | Android Auto | — | ✅ | — |
 | Voltaje y terminal de comandos | ✅ | ✅ | ✅ |
 | Simulador sin hardware | ✅ | ✅ y una D-Max manejando | ✅ |

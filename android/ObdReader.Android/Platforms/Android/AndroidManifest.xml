@@ -26,6 +26,8 @@
 	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 	<uses-permission android:name="android.permission.WAKE_LOCK" />
+	<!-- Que el recordatorio de mantenimiento siga después de reiniciar el teléfono -->
+	<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 	<!-- Opcionales: sin Bluetooth, la app sigue sirviendo con los simuladores. -->
 	<uses-feature android:name="android.hardware.bluetooth" android:required="false" />
