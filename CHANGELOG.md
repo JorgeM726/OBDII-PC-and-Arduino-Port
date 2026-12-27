@@ -7,6 +7,22 @@ donde cada una repite sus cambios y su huella SHA-256.
 - **Para volver a una anterior** hay que desinstalar, y eso borra tus datos. Antes, **Más → Respaldo → Guardar un respaldo**. Un respaldo hecho con una versión más nueva puede no
   abrir en una más vieja.
 
+## 0.13.0 — 2026-12-26
+
+[Descargar](https://github.com/JorgeM726/OBDII-PC-and-Arduino-Port/releases/tag/android-v0.13.0) · 52 MB
+
+**Mantenimiento e informe para el mecánico**
+
+- En Vehículo → **Mantenimiento**, cada revisión del manual de la D-Max lleva una barra: cuánto falta, por kilómetros o por tiempo, y qué está vencido.
+- Al tocar una dice qué es y, si el manual lo explica, cómo hacerla. Se marca como hecha y queda en su historial. **Registrar un servicio** marca varias de una vez.
+- Avisa cuando algo toca: en el teléfono, aunque la app esté cerrada, y en Android Auto.
+- Se ajusta a cómo manejas: con polvo o en caminos malos el manual pide revisar más seguido.
+- En Códigos → **Informe para el mecánico**, un PDF con los códigos, las lecturas del momento y lo que toca de mantenimiento. El VIN va solo si lo pides.
+- El respaldo incluye los mantenimientos.
+- Arreglado: con la app recién abierta, tocar una sección del menú a veces llevaba a la de al lado.
+- Arreglado: si faltaba anotar algún llenado, Combustible podía decir que el tanque estaba casi lleno o vacío. Ahora dice que no se sabe.
+- Un permiso nuevo, que Android da solo: volver a programar el recordatorio cuando se reinicia el teléfono.
+
 ## 0.12.0 — 2026-12-26
 
 [Descargar](https://github.com/JorgeM726/OBDII-PC-and-Arduino-Port/releases/tag/android-v0.12.0) · 52 MB

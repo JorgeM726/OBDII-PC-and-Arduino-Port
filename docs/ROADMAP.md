@@ -124,6 +124,7 @@ Leyenda:
 | D4 | Pruebas de desempeño (0–100, 402 m, frenado) | ✅ | ✅ | Baja | M |
 | D5 | Garaje (varios vehículos) y respaldo de ajustes | ✅ | ⚠️ | Media | M |
 | D6 | Grabación en segundo plano en Android | Solo Android | ❌ | Alta | M |
+| D9 | Mantenimiento: qué toca, por km o por tiempo, con avisos | ✅ | ⚠️ (el cálculo) | Alta | M |
 | D7 | Historial y análisis estadístico, sin ML | ✅ | ❌ | Alta | L |
 | E1 | ~~CAN directo en el UNO R4 (sin ELM327)~~ | ❌ | ✅ | **Descartado por ahora** (seguridad del cableado) | XL |
 | E2 | Puerto a **ESP32** (Bluetooth clásico: tu adaptador actual) | ❌ | ✅ | **En espera** de la prueba BLE del R4 | M |
@@ -506,6 +507,8 @@ monitores, freeze frame e info de ECU. Para el cliente, el taller o el archivo.
   "Guardar como HTML" sin dependencias.
 - Opción "Ocultar VIN".
 - **Arduino:** `printReport(Stream&)` en texto plano.
+- ✅ **Android (0.13.0):** Códigos → Informe para el mecánico. PDF hecho con lo que trae Android, sin dependencias. VIN oculto si no se pide, lo que el usuario le nota, y el mantenimiento que
+  toca (D9). Faltan los demás módulos (B1), la información de la ECU (B3) y compararlo con uno anterior.
 
 ### B7. Base de descripciones ampliada
 
@@ -987,6 +990,17 @@ que ya se guarda en cada viaje: no hacen falta consultas nuevas.
 - Son datos personales: solo en el teléfono, sin compartir ni subir nada.
 - Depende de D2 (eventos), de la marcha recomendada (C3) y de tener viajes acumulados.
 
+### D9. ✅ Mantenimiento
+
+**Qué es.** Qué revisión o cambio toca y qué está vencido, con el programa del manual (pedido del usuario, 2026-12-26). En la app Android, en Vehículo → Mantenimiento.
+
+- **Los datos** salen del manual de la D-Max del usuario (TFR/TFS 85 y 86, noviembre de 2014, páginas 6-123 a 6-127): intervalos y páginas, que son hechos. Las explicaciones son propias; no
+  se copia el texto del manual. Otras ediciones traen otros intervalos: la del Reino Unido, el doble en varias.
+- **El cálculo** está en los dos núcleos (spec §10.9), con vectores. No se le pregunta nada al vehículo.
+- **El kilometraje** se estima con el último llenado y lo medido. La D-Max no reporta el del tablero.
+- **Avisos:** uno solo, que se actualiza; cada cosa suena una vez en el teléfono y una en Android Auto.
+- **Falta:** intervalos propios (por ejemplo, el del taller), costo de cada servicio, el programa de otros vehículos (C6, G6), y la pantalla en la PC.
+
 ---
 
 ## Fase E: plataformas y conectividad del Arduino (v0.6)
@@ -1324,7 +1338,7 @@ hitos M2, M5 y M6 de la app Android.
    información del vehículo (B3) y el nivel de combustible estimado con su autonomía (C3).
 3. **Mapa y eventos** (M8, con un recorrido real de la D-Max): D2, con frenazos y acelerones, y la comparación del velocímetro con el GPS.
 4. ✅ **Segunda vuelta de Android Auto** (C2): tema claro u oscuro, pestañas, gasto del viaje y marcha recomendada (C3). Con ella, el logo nuevo (G7).
-   En la 0.10.0, además: historial de llenados y medidor de combustible (C3), y más datos en cada viaje para D7. ✅ La foto de la factura (C3). Después, el informe (B6).
+   En la 0.10.0, además: historial de llenados y medidor de combustible (C3), y más datos en cada viaje para D7. ✅ La foto de la factura (C3). ✅ En la 0.13.0, el informe (B6) y el mantenimiento (D9).
 5. **D7** (historial de la camioneta) y **D8** (estadísticas del conductor) al final, con datos ya acumulados.
 
 | Versión | Contenido | Talla total | Por qué en este orden |

@@ -159,7 +159,8 @@ Y `spec/PROTOCOL.md` §1.
 | `FOREGROUND_SERVICE_LOCATION` | todas | seguir guardando la ruta con el teléfono bloqueado |
 | `INTERNET` | todas | descargar el precio del combustible; con el M4, también el adaptador WiFi |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `WAKE_LOCK` | todas | seguir leyendo con el teléfono bloqueado o con Android Auto |
-| `POST_NOTIFICATIONS` | 33+ | ver la notificación de esa lectura. Se pide una vez; sin él, la lectura funciona igual |
+| `POST_NOTIFICATIONS` | 33+ | ver la notificación de esa lectura y los avisos de mantenimiento. Se pide una vez; sin él, lo demás funciona igual y Mantenimiento ofrece encenderlo |
+| `RECEIVE_BOOT_COMPLETED` | todas | que el recordatorio de mantenimiento siga después de reiniciar el teléfono |
 | `androidx.car.app.NAVIGATION_TEMPLATES`, `androidx.car.app.ACCESS_SURFACE` | todas | dibujar el tablero en Android Auto (§10.1) |
 | `ACCESS_NETWORK_STATE`, `CHANGE_NETWORK_STATE` | todas | con el M4: enlace a la red del adaptador |
 
@@ -192,7 +193,15 @@ verde: conectado). Al pie, el botón principal; si algo está en curso o falló,
      siempre contestan lo mismo van aparte, plegados.
 3. **Códigos:** Leer; "Sin códigos de falla", o la luz de falla y una tarjeta por código con sus estados. Si el auto no contestó, lo dice
    y no afirma que no hay fallas. Borrar… solo con el simulador (diálogo de confirmación con el mismo texto de la PC).
-4. **Vehículo:** VIN (copiable), monitores que el vehículo tiene (Listo o Falta) y freeze frame.
+   **Informe para el mecánico**: lee de una vez códigos, freeze frame, contadores y lecturas; se revisa en la pantalla y se comparte como PDF. El VIN va solo si se pide;
+   viajes, ruta, gastos y dirección del adaptador, nunca.
+4. **Vehículo:** VIN (copiable), monitores que el vehículo tiene (Listo o Falta) y freeze frame. Arriba, **Mantenimiento**:
+   - lo vencido, lo que toca pronto y lo demás por parte de la camioneta, cada cosa con su barra: por km o por meses, lo que ocurra primero (spec §10.9);
+   - al tocar una: qué es, cómo se hace si el manual lo explica, su historial, y el botón para marcarla como hecha;
+   - **Registrar un servicio** marca varias de una vez, con lo que el manual pide a los 5,000, 10,000, 20,000 o 40,000 km;
+   - si es 4x4 y en qué condiciones se maneja: con polvo o en caminos malos el manual pide revisar más seguido;
+   - los km del tablero se calculan con el último llenado y lo medido desde entonces, y se pueden corregir;
+   - avisa cuando algo toca, también con la app cerrada (de 8 a 20 h) y en Android Auto. Una vez por cosa en cada lado.
 5. **Más:**
    - Terminal: entrada en mayúsculas + historial;
    - Registro: texto monoespaciado con desplazamiento automático, Limpiar, **Compartir** (`Share.RequestAsync` con un archivo `.txt`);
@@ -206,8 +215,8 @@ verde: conectado). Al pie, el botón principal; si algo está en curso o falló,
 | `ApplicationId` | `io.github.jorgem726.obdreader`; en Depuración y en la versión final de prueba, `io.github.jorgem726.obdreader.dev` |
 | `ApplicationTitle` | `Lector OBD2`; en las de prueba, `Lector OBD2 (dev)` |
 | Logo | El conector con el pulso; en las de prueba, un mapache con esa misma forma |
-| `ApplicationDisplayVersion` | `0.12.0` (foto de la factura) |
-| `ApplicationVersion` | `13` |
+| `ApplicationDisplayVersion` | `0.13.0` (mantenimiento e informe para el mecánico) |
+| `ApplicationVersion` | `14` |
 | `SupportedOSPlatformVersion` (minSdk) | **26** (Android 8.0) |
 | targetSdk | el que fija el workload de .NET 10 |
 
@@ -342,6 +351,22 @@ El APK de depuración queda en `android/ObdReader.Android/bin/Debug/net10.0-andr
    - [x] En la versión final, que el compilador recorta: lee igual, en unos 2.5 s, y tampoco sale nada a internet (2026-12-26, S23).
    - [ ] Con poca luz.
    - [ ] Una foto de otra cosa, o de una factura borrosa: lo dice y no inventa números.
+
+   Del informe:
+   - [ ] Códigos → **Informe para el mecánico** con la D-Max: el PDF abre en WhatsApp y se lee bien impreso. Sin VIN, y con él.
+   - [ ] Con el motor encendido y apagado: las lecturas son las del momento.
+   - [ ] Con el VIN incluido, avisa que la D-Max lo da incompleto (16 de 17 caracteres).
+
+   Del mantenimiento:
+   - [ ] Vehículo → **Mantenimiento**: registrar el último servicio con su fecha y kilómetros. Las barras y lo que falta cuadran con la factura del taller.
+   - [x] Tocar una revisión, leer cómo se hace y marcarla como hecha. Registrar un servicio de 10,000 km y quitarle una cosa (2026-12-26, S23).
+   - [ ] Borrar algo del historial.
+   - [x] El aviso de algo que toca sale una vez, también con la app cerrada. Abrirlo lleva a Mantenimiento con la app cerrada, en otra sección o en una revisión, sin
+         repetir pantallas (2026-12-26, S23).
+   - [x] El mismo aviso en el radio simulado, encima del tablero. No se repite al salir y volver, ni si Android cierra la app (2026-12-26).
+   - [ ] Lo mismo en el radio de la D-Max.
+   - [ ] Con la app cerrada un día entero en que toca algo por fecha, avisa solo.
+   - [ ] Los km que calcula contra el tablero, después de unos días de uso.
    - [x] Salir de la pantalla mientras lee: no pasa nada raro al volver, y no queda ninguna copia de la foto (2026-12-26, S23).
    - [x] No sale nada a internet: con la consulta del precio apagada, `adb shell dumpsys netstats detail` no cambia para la app (2026-12-26, S23). Repetirla al actualizar
          ONNX Runtime.
