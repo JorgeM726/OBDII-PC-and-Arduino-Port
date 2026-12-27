@@ -29,6 +29,7 @@ public static class MauiProgram
         // Sin la raya de Android debajo: estos campos ya van dentro de una tarjeta.
         PickerHandler.Mapper.AppendToMapping("NoUnderline", (handler, _) => handler.PlatformView.Background = null);
         EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, _) => handler.PlatformView.Background = null);
+        EditorHandler.Mapper.AppendToMapping("NoUnderline", (handler, _) => handler.PlatformView.Background = null);
         DatePickerHandler.Mapper.AppendToMapping("NoUnderline", (handler, _) => handler.PlatformView.Background = null);
         TimePickerHandler.Mapper.AppendToMapping("NoUnderline", (handler, _) => handler.PlatformView.Background = null);
         builder.ConfigureFonts(fonts =>
@@ -70,6 +71,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<DrivingComputer>();
         builder.Services.AddSingleton<IReceiptReader, AndroidReceiptReader>();
         builder.Services.AddSingleton<FuelViewModel>();
+        builder.Services.AddSingleton<IReportFile, AndroidReportFile>();
+        builder.Services.AddSingleton<ReportViewModel>();
         builder.Services.AddSingleton<IUpkeepNotifier, AndroidUpkeepNotifier>();
         builder.Services.AddSingleton<UpkeepBook>();
         builder.Services.AddSingleton<UpkeepReminder>();
@@ -111,6 +114,8 @@ public static class MauiProgram
         Routing.RegisterRoute(UpkeepItemPage.Route, typeof(UpkeepItemPage));
         builder.Services.AddTransient<ServicePage>();
         Routing.RegisterRoute(ServicePage.Route, typeof(ServicePage));
+        builder.Services.AddTransient<ReportPage>();
+        Routing.RegisterRoute(ReportPage.Route, typeof(ReportPage));
 
         return builder.Build();
     }

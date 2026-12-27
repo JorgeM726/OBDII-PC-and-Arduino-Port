@@ -21,6 +21,10 @@ public enum DtcState
     Unknown,
 }
 
+/// <param name="Count">Cuántos se leyeron, contando aparte cada estado del mismo código.</param>
+/// <param name="Status">La luz de falla y los monitores. null si no se supo.</param>
+public sealed record DtcResult(DtcState State, string Headline, string Detail, IReadOnlyList<DtcCard> Cards, int Count, MonitorStatus? Status);
+
 public sealed partial class DtcViewModel : SessionViewModel
 {
     private const string NotReadHeadline = "Códigos sin leer";
@@ -97,54 +101,62 @@ public sealed partial class DtcViewModel : SessionViewModel
     private async Task<string> RefreshAsync()
     {
         Reset();  // si esta lectura falla, que no quede en pantalla el "Sin códigos de falla" de la anterior
-        var dtcs = await Session.UseAsync(c => c.ReadDtcsAsync());
+        var result = await ReadAsync(Session);
+        Cards = result.Cards;
+        Show(result.State, result.Headline, result.Detail);
+        return result.State switch
+        {
+            DtcState.NoFaults => "Sin códigos de falla.",
+            DtcState.Faults => $"Se encontraron {result.Count} código(s).",
+            _ => $"{result.Headline}. {result.Detail}",
+        };
+    }
+
+    private void Show(DtcState state, string headline, string detail) => (State, Headline, Detail) = (state, headline, detail);
+
+    /// <summary>Lee los códigos y la luz de falla, y dice qué significan juntos.</summary>
+    internal static async Task<DtcResult> ReadAsync(ObdSession session)
+    {
+        var dtcs = await session.UseAsync(c => c.ReadDtcsAsync());
         MonitorStatus? status = null;
         try
         {
-            status = await Session.UseAsync(c => c.ReadMonitorStatusAsync());
+            status = await session.UseAsync(c => c.ReadMonitorStatusAsync());
         }
         catch (Exception ex) when (dtcs.Count > 0 && ex is (ElmTimeoutException or ObdException))
         {
-            Session.Log.Append("ERROR", ex.Message);  // los códigos ya leídos se muestran, aunque no se sepa de la luz
+            session.Log.Append("ERROR", ex.Message);  // los códigos ya leídos se muestran, aunque no se sepa de la luz
         }
-        Cards = [.. dtcs.OrderBy(d => d.Kind).ThenBy(d => d.Code).GroupBy(d => (d.Code, d.Ecu)).Select(g => new DtcCard(
+        DtcCard[] cards = [.. dtcs.OrderBy(d => d.Kind).ThenBy(d => d.Code).GroupBy(d => (d.Code, d.Ecu)).Select(g => new DtcCard(
             g.Key.Code, g.First().Description, g.Key.Ecu, [.. g.Select(d => d.Kind).Distinct().Select(k => new DtcTag(KindName(k), k == DtcKind.Confirmed))]))];
+        DtcResult Result(DtcState state, string headline, string detail) => new(state, headline, detail, cards, dtcs.Count, status);
 
         // "No contestó" no es lo mismo que "no hay códigos": decir lo segundo cuando pasó lo primero sería engañoso.
         int confirmed = dtcs.Count(d => d.Kind == DtcKind.Confirmed);
         if (status is null && dtcs.Count == 0)
         {
-            return Show(DtcState.Unknown, "No se sabe si hay códigos", "La computadora del auto no contestó a la consulta de estado. Vuelve a leer.");
+            return Result(DtcState.Unknown, "No se sabe si hay códigos", "La computadora del auto no contestó a la consulta de estado. Vuelve a leer.");
         }
         if (status is not null && status.DtcCount > confirmed)
         {
-            return Show(DtcState.Unknown, "Lectura incompleta",
+            return Result(DtcState.Unknown, "Lectura incompleta",
                 $"La computadora del auto reporta {status.DtcCount} código(s) confirmado(s) y solo se leyeron {confirmed}. Vuelve a leer.");
         }
         if (status?.MilOn == true && dtcs.Count == 0)
         {
-            return Show(DtcState.Unknown, "Luz de falla encendida",
+            return Result(DtcState.Unknown, "Luz de falla encendida",
                 "Pero la computadora no reporta ningún código. Vuelve a leer; si sigue igual, hace falta un escáner que lea los otros módulos.");
         }
         if (dtcs.Count == 0)
         {
-            Show(DtcState.NoFaults, "Sin códigos de falla", "La computadora del auto contestó y reporta 0 códigos. La luz de falla está apagada.");
-            return "Sin códigos de falla.";
+            return Result(DtcState.NoFaults, "Sin códigos de falla", "La computadora del auto contestó y reporta 0 códigos. La luz de falla está apagada.");
         }
-        int confirmedCards = Cards.Count(c => c.Tags.Any(t => t.IsConfirmed));
-        string count = $"{(Cards.Count == 1 ? "1 falla" : $"{Cards.Count} fallas")}; {(confirmedCards == 1 ? "1 está confirmada" : $"{confirmedCards} están confirmadas")}";
-        Show(
+        int confirmedCards = cards.Count(c => c.Tags.Any(t => t.IsConfirmed));
+        string count = $"{(cards.Length == 1 ? "1 falla" : $"{cards.Length} fallas")}; {(confirmedCards == 1 ? "1 está confirmada" : $"{confirmedCards} están confirmadas")}";
+        return Result(
             DtcState.Faults,
             status is null ? "Hay códigos de falla" : status.MilOn ? "Luz de falla encendida" : "Luz de falla apagada",
             status is null ? $"{count}. No se sabe si la luz de falla está encendida." : count);
-        return $"Se encontraron {dtcs.Count} código(s).";
-    }
-
-    /// <returns>Las dos cosas en una línea, para usarlas también como estado.</returns>
-    private string Show(DtcState state, string headline, string detail)
-    {
-        (State, Headline, Detail) = (state, headline, detail);
-        return $"{headline}. {detail}";
     }
 
     private static string KindName(DtcKind kind) => kind switch

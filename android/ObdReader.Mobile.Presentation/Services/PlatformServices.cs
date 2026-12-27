@@ -1,4 +1,5 @@
 using ObdReader.Mobile.Presentation.Receipts;
+using ObdReader.Mobile.Presentation.Report;
 
 namespace ObdReader.Mobile.Presentation.Services;
 
@@ -91,6 +92,13 @@ public interface ILocationSource
 
     /// <summary>Llega en el hilo de la interfaz, como mucho una por segundo.</summary>
     event Action<GeoFix>? Moved;
+}
+
+/// <summary>El informe como PDF.</summary>
+public interface IReportFile
+{
+    /// <summary>Lo crea y abre la hoja de compartir de Android.</summary>
+    Task ShareAsync(DiagnosticReport report);
 }
 
 /// <summary>Lo que dice el aviso de mantenimiento.</summary>

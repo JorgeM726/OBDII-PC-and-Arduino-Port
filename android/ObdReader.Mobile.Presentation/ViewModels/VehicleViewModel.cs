@@ -81,9 +81,7 @@ public sealed partial class VehicleViewModel : SessionViewModel
         string? vin = await Session.UseAsync(c => c.ReadVinAsync());
         Vin = vin ?? "(el vehículo no reporta VIN por OBD)";
         HasVin = vin is not null;
-        VinNote = vin is null || vin.Length == VinLength
-            ? string.Empty
-            : $"Incompleto: llegaron {vin.Length} de {VinLength} caracteres. Hay autos cuya computadora no lo tiene bien grabado; el correcto es el de la tarjeta de circulación.";
+        VinNote = ProblemOf(vin);
 
         var status = await Session.UseAsync(c => c.ReadMonitorStatusAsync());
         Monitors.Clear();
@@ -111,19 +109,43 @@ public sealed partial class VehicleViewModel : SessionViewModel
         return "Información del vehículo actualizada.";
     });
 
+    /// <summary>Qué le falta a un VIN. Vacío si está completo, o si no hay.</summary>
+    internal static string ProblemOf(string? vin) => vin is null || vin.Length == VinLength
+        ? string.Empty
+        : $"Incompleto: llegaron {vin.Length} de {VinLength} caracteres. Hay autos cuya computadora no lo tiene bien grabado; el correcto es el de la tarjeta de circulación.";
+
     private async Task ReadFactsAsync()
     {
-        const string AtTop = "Es el tope del contador: ya no sube más. Puede ser real, si hace mucho que no se borran códigos, o que la computadora no lo use.";
         Facts.Clear();
+        FactsNote = NotRead;
+        foreach (var fact in await ReadFactsAsync(Session))
+        {
+            Facts.Add(fact);
+        }
+        FactsNote = Facts.Count > 0 ? "\"El borrado\" es la última vez que un escáner borró los códigos de falla." : "Este vehículo no reporta estos datos.";
+    }
+
+    /// <summary>Los contadores que dé el vehículo. Los que no conteste no van.</summary>
+    internal static async Task<IReadOnlyList<VehicleFact>> ReadFactsAsync(ObdSession session)
+    {
+        const string AtTop = "Es el tope del contador: ya no sube más. Puede ser real, si hace mucho que no se borran códigos, o que la computadora no lo use.";
+        var facts = new List<VehicleFact>();
+        int silent = 0;
         foreach (int pid in new[] { 0x30, 0x31, 0x21, 0x4D, 0x1C })
         {
+            if (silent == 2)
+            {
+                break;  // el adaptador se quedó mudo: cada pregunta más serían varios segundos de espera
+            }
             PidReading? reading;
             try
             {
-                reading = (await Session.UseAsync(c => c.ReadPidAsync(pid))).FirstOrDefault();
+                reading = (await session.UseAsync(c => c.ReadPidAsync(pid))).FirstOrDefault();
+                silent = 0;
             }
             catch (Exception ex) when (ex is ObdException or ElmTimeoutException)
             {
+                silent = ex is ElmTimeoutException ? silent + 1 : 0;
                 continue;  // ese dato no; los demás sí
             }
             VehicleFact? fact = (pid, reading?.Value) switch
@@ -139,14 +161,14 @@ public sealed partial class VehicleViewModel : SessionViewModel
             };
             if (fact is not null)
             {
-                Facts.Add(fact);
+                facts.Add(fact);
             }
         }
-        if (Facts.Count > 1 && Facts[0].Note == Facts[1].Note)
+        if (facts.Count > 1 && facts[0].Note == facts[1].Note)
         {
-            Facts[0] = Facts[0] with { Note = string.Empty };  // los dos en su tope: se explica una vez
+            facts[0] = facts[0] with { Note = string.Empty };  // los dos en su tope: se explica una vez
         }
-        FactsNote = Facts.Count > 0 ? "\"El borrado\" es la última vez que un escáner borró los códigos de falla." : "Este vehículo no reporta estos datos.";
+        return facts;
     }
 
     private static string Kilometers(double km) => km.ToString("#,0", CultureInfo.InvariantCulture) + " km";
