@@ -364,6 +364,17 @@ void testCalc() {
     expectTrue("speed_check cantidad " + f[1], used == std::stoi(f[1]) && check.count() == used);
     expectClose("speed_check " + f[0].substr(0, 30), f[2], check.ratio(), 0.0002);
   }
+  for (auto& f : readVectors("maintenance.txt")) {
+    auto number = [&f](size_t i) { return f[i] == "-" ? 0 : std::stof(f[i]); };
+    auto check = obd::checkMaintenance(number(0), f[1] != "-", number(1), number(2), f[3] != "-", number(3));
+    std::string name = "maintenance " + f[0] + " " + f[1] + " " + f[2] + " " + f[3];
+    const char* states[] = {"-", "BIEN", "PRONTO", "TOCA"};
+    expectEqual(name, f[7], states[(int)check.state]);
+    expectTrue(name + " se cuenta por", check.byKilometers == (f[5] != "-") && check.byDays == (f[6] != "-"));
+    if (f[4] != "-") expectClose(name + " progreso", f[4], check.progress, 0.00001);
+    expectTrue(name + " km", std::fabs(number(5) - check.kilometersLeft) < 0.01);
+    expectTrue(name + " días", std::fabs(number(6) - check.daysLeft) < 0.01);
+  }
   for (auto& f : readVectors("trip.txt")) {
     obd::Trip trip;
     for (auto& sample : split(f[0], " / ")) {

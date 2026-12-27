@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ObdReader.Mobile.Presentation.ViewModels;assembly=ObdReader.Mobile.Presentation"
+             x:Class="ObdReader.Mobile.Views.ServicePage"
+             x:DataType="vm:ServiceFormViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Servicio">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+        <Grid ColumnDefinitions="48,*" ColumnSpacing="4" Padding="8,14,20,10">
+            <Grid SemanticProperties.Description="Volver sin guardar" MinimumHeightRequest="48">
+                <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnBackTapped" /></Grid.GestureRecognizers>
+                <Path Style="{StaticResource IconPath}" Data="{StaticResource Icon.back}" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Grid>
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                <Label Style="{StaticResource PageTitle}" FontSize="26" Text="{Binding Title}" />
+                <Label Style="{StaticResource Hint}" Text="{Binding What}" IsVisible="{Binding IsSingle}" />
+            </VerticalStackLayout>
+        </Grid>
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="20,0">
+            <VerticalStackLayout Spacing="6">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <VerticalStackLayout>
+                        <Label Style="{StaticResource Strong}" Text="Fecha" />
+                        <Border Style="{StaticResource Card}" Padding="12,0" BackgroundColor="{AppThemeBinding Light={StaticResource PageLight}, Dark={StaticResource PageDark}}">
+                            <DatePicker Date="{Binding Day}" MaximumDate="{Binding Today}" Format="dd/MM/yyyy" SemanticProperties.Description="Fecha en que se hizo" />
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1">
+                        <Label Style="{StaticResource Strong}" Text="Kilómetros" />
+                        <Border Style="{StaticResource Card}" Padding="12,0" BackgroundColor="{AppThemeBinding Light={StaticResource PageLight}, Dark={StaticResource PageDark}}">
+                            <Entry Text="{Binding Odometer}" Keyboard="Numeric" MaxLength="10" SemanticProperties.Description="Kilómetros del tablero ese día" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Grid>
+                <Label Style="{StaticResource Hint}" Text="Lo que marcaba el tablero ese día. Si no lo sabes, déjalo vacío: solo se contará el tiempo." />
+            </VerticalStackLayout>
+        </Border>
+
+        <VerticalStackLayout Grid.Row="2" Padding="20,12,20,4" Spacing="6" IsVisible="{Binding IsMany}">
+            <Label Style="{StaticResource Strong}" Text="Marca lo que pide el manual a los…" />
+            <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="6">
+                <Button Style="{StaticResource SecondaryButton}" Padding="2,0" FontSize="14" Text="5,000" SemanticProperties.Description="Marcar lo de 5,000 kilómetros" Command="{Binding SelectServiceCommand}" CommandParameter="5000" />
+                <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Padding="2,0" FontSize="14" Text="10,000" SemanticProperties.Description="Marcar lo de 10,000 kilómetros" Command="{Binding SelectServiceCommand}" CommandParameter="10000" />
+                <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Padding="2,0" FontSize="14" Text="20,000" SemanticProperties.Description="Marcar lo de 20,000 kilómetros" Command="{Binding SelectServiceCommand}" CommandParameter="20000" />
+                <Button Grid.Column="3" Style="{StaticResource SecondaryButton}" Padding="2,0" FontSize="14" Text="40,000" SemanticProperties.Description="Marcar lo de 40,000 kilómetros" Command="{Binding SelectServiceCommand}" CommandParameter="40000" />
+                <Button Grid.Column="4" Style="{StaticResource SecondaryButton}" Padding="2,0" FontSize="14" Text="Nada" SemanticProperties.Description="Quitar todas las marcas" Command="{Binding SelectServiceCommand}" CommandParameter="0" />
+            </Grid>
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None" Margin="20,0" IsVisible="{Binding IsMany}">
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="vm:ServiceChoiceGroup">
+                    <Label Style="{StaticResource CardTitle}" Text="{Binding Title}" Margin="0,12,0,4" SemanticProperties.HeadingLevel="Level2" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ServiceChoice">
+                    <!-- Para TalkBack cada renglón es una sola cosa, que dice si está marcada. -->
+                    <Grid ColumnDefinitions="48,*" MinimumHeightRequest="54" SemanticProperties.Description="{Binding Spoken}">
+                        <Grid.GestureRecognizers><TapGestureRecognizer Tapped="OnChoiceTapped" CommandParameter="{Binding .}" /></Grid.GestureRecognizers>
+                        <CheckBox IsChecked="{Binding IsSelected}" InputTransparent="True" AutomationProperties.IsInAccessibleTree="False" />
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Padding="0,4">
+                            <Label Text="{Binding Name}" />
+                            <Label Style="{StaticResource Hint}" FontSize="13" Text="{Binding Every}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Border Grid.Row="4" Style="{StaticResource Card}" Margin="20,8,20,0" BackgroundColor="{StaticResource Fault}" IsVisible="{Binding HasProblem}">
+            <Label Style="{StaticResource Strong}" TextColor="White" Text="{Binding Problem}" />
+        </Border>
+        <Button Grid.Row="5" Margin="20,12,20,20" Text="{Binding SaveText}" Clicked="OnSaveClicked" />
+    </Grid>
+</ContentPage>

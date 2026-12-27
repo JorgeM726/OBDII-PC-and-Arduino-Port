@@ -2,6 +2,7 @@ using System.Globalization;
 using ObdReader.Core.Calc;
 using ObdReader.Mobile.Presentation.Driving;
 using ObdReader.Mobile.Presentation.Services;
+using ObdReader.Mobile.Presentation.Upkeep;
 using ObdReader.Mobile.Presentation.ViewModels;
 
 namespace ObdReader.Mobile.Presentation;
@@ -43,12 +44,18 @@ public sealed class AppSettings(ISettingsStore store)
     private const string OldOdometer = "truck.tank-odometer";
     private const string Route = "trips.route";
     private const string Speed = "truck.speed-check";
+    private const string ServiceLog = "truck.service-log";
+    private const string FourByFour = "truck.4x4";
+    private const string Driven = "truck.roads";
+    private const string Told = "truck.service-told";
+    private const string ToldInCar = "truck.service-told-in-car";
 
     /// <summary>Todo lo que la app guarda aquí: lo nuevo se agrega también a esta lista, o se perdería al recuperar un respaldo.</summary>
     private static readonly string[] All =
     [
         Kind, Device, Method, Protocol, OnOpen, Marks, View, Tiles, Look, TripKey, TripCoolant, TripLast, TripBegan, TripNumber, Direct, Fuel, PriceChecked, AutoPrice,
-        Engine, FillLog, Ever, Dashboard, Capacity, Route, Speed, .. Enum.GetValues<FuelKind>().SelectMany(k => new[] { $"{Price}.{k}", $"{PriceDate}.{k}" }),
+        Engine, FillLog, Ever, Dashboard, Capacity, Route, Speed, ServiceLog, FourByFour, Driven, Told, ToldInCar,
+        .. Enum.GetValues<FuelKind>().SelectMany(k => new[] { $"{Price}.{k}", $"{PriceDate}.{k}" }),
     ];
 
     /// <summary>Lo guardado, para un respaldo.</summary>
@@ -77,6 +84,10 @@ public sealed class AppSettings(ISettingsStore store)
     /// <summary>Cuántos llenados trae un respaldo.</summary>
     internal static int CountFills(IReadOnlyDictionary<string, string> saved) =>
         (saved.GetValueOrDefault(FillLog) ?? string.Empty).Split('|').Count(f => ParseFill(f) is not null);
+
+    /// <summary>Cuántos mantenimientos trae un respaldo.</summary>
+    internal static int CountServices(IReadOnlyDictionary<string, string> saved) =>
+        (saved.GetValueOrDefault(ServiceLog) ?? string.Empty).Split('|').Count(s => ParseService(s) is not null);
 
     public RememberedConnection? LastConnection
     {
@@ -253,10 +264,21 @@ public sealed class AppSettings(ISettingsStore store)
     }
 
     /// <summary>La última vez que el usuario corrigió con el tablero: lo que marcaba y lo que la app llevaba medido entonces.</summary>
-    public (double Odometer, double Kilometers, double Liters)? OdometerCheck
+    public OdometerCheck? OdometerCheck
     {
-        get => Numbers(Dashboard, 3) is [var odometer, var km, var liters] ? (odometer, km, liters) : null;
-        set => SetNumbers(Dashboard, value?.Odometer ?? 0, value?.Kilometers ?? 0, value?.Liters ?? 0);
+        get => (Numbers(Dashboard, 4) ?? Numbers(Dashboard, 3)) is [var odometer, var km, var liters, .. var date]
+            ? new(odometer, km, liters, date is [var seconds] ? DateTimeOffset.FromUnixTimeSeconds((long)seconds) : null) : null;
+        set
+        {
+            if (value is { Date: { } date } dated)
+            {
+                SetNumbers(Dashboard, dated.Odometer, dated.Kilometers, dated.Liters, date.ToUnixTimeSeconds());
+            }
+            else
+            {
+                SetNumbers(Dashboard, value?.Odometer ?? 0, value?.Kilometers ?? 0, value?.Liters ?? 0);
+            }
+        }
     }
 
     /// <summary>
@@ -285,6 +307,37 @@ public sealed class AppSettings(ISettingsStore store)
         get => Numbers(Speed, 3) is [var vehicle, var gps, var count] ? new(vehicle, gps, (int)count) : new();
         set => SetNumbers(Speed, value.Vehicle, value.Gps, value.Count);
     }
+
+    // ------------------------------------------------------------------ mantenimiento
+
+    /// <summary>Los mantenimientos hechos, del más viejo al más nuevo.</summary>
+    public IReadOnlyList<ServiceRecord> Services
+    {
+        get => [.. (store.Get(ServiceLog) ?? string.Empty).Split('|').Select(ParseService).OfType<ServiceRecord>().OrderBy(s => s.Date)];
+        set => store.Set(ServiceLog, string.Join('|', value.Select(s => string.Join(';', s.Task, s.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), Text(s.Odometer)))));
+    }
+
+    private static ServiceRecord? ParseService(string text) =>
+        text.Split(';') is [{ Length: > 0 } task, var date, var odometer] && DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+            ? new ServiceRecord(task, day, double.TryParse(odometer, NumberStyles.Float, CultureInfo.InvariantCulture, out double km) && double.IsFinite(km) && km >= 0 ? km : null) : null;
+
+    /// <summary>Tiene doble tracción. Mientras no se diga, sí: es mejor ver una revisión de más que perderse una.</summary>
+    public bool Is4x4
+    {
+        get => store.Get(FourByFour) != "no";
+        set => store.Set(FourByFour, value ? "yes" : "no");
+    }
+
+    public Roads Roads
+    {
+        get => Enum.TryParse(store.Get(Driven), out Roads roads) ? roads & (Roads.ShortTrips | Roads.Rough | Roads.Dust | Roads.Cold) : Roads.None;
+        set => store.Set(Driven, value.ToString());
+    }
+
+    /// <summary>Las revisiones vencidas que ya se avisaron, en el teléfono o en el auto.</summary>
+    public IReadOnlySet<string> GetTold(bool inCar) => (store.Get(inCar ? ToldInCar : Told) ?? string.Empty).Split('|', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+
+    public void SetTold(bool inCar, IEnumerable<string> keys) => store.Set(inCar ? ToldInCar : Told, string.Join('|', keys));
 
     /// <summary>Litros que le caben. null si el usuario no lo ha cambiado.</summary>
     public double? TankCapacity

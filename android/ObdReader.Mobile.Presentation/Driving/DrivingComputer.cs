@@ -127,6 +127,9 @@ public sealed class DrivingComputer
     /// <summary>Los llenados del vehículo conectado: los de la camioneta, o los del simulador, que se olvidan.</summary>
     public FillBook Fills { get; private set; }
 
+    /// <summary>Los de la camioneta, aunque ahora esté conectado el simulador.</summary>
+    public FillBook TruckFills => _truckBook;
+
     /// <summary>Por cuánto se multiplica lo estimado. Con dos llenos ya no importa el motor elegido: la bomba midió lo que realmente gastó.</summary>
     public double Calibration => Fills.State.Calibration;
 
@@ -148,6 +151,17 @@ public sealed class DrivingComputer
         Save();
         var since = IsApart ? default : _recorder.MeasuredSince(when);
         return (Math.Max(0, Fills.Measured.Kilometers - since.Kilometers), Math.Max(0, Fills.Measured.Liters - since.Liters));
+    }
+
+    /// <summary>Lo mismo, pero siempre de la camioneta, aunque ahora esté conectado el simulador.</summary>
+    public (double Kilometers, double Liters) TruckMeasuredAt(DateTimeOffset when)
+    {
+        if (!IsApart)
+        {
+            Save();
+        }
+        var (now, since) = (_truckBook.Measured, _recorder.MeasuredSince(when));
+        return (Math.Max(0, now.Kilometers - since.Kilometers), Math.Max(0, now.Liters - since.Liters));
     }
 
     /// <summary>Una vuelta de lectura completa.</summary>

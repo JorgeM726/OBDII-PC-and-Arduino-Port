@@ -5,6 +5,7 @@ using ObdReader.Mobile.Presentation.Backup;
 using ObdReader.Mobile.Presentation.Driving;
 using ObdReader.Mobile.Presentation.Services;
 using ObdReader.Mobile.Presentation.Trips;
+using ObdReader.Mobile.Presentation.Upkeep;
 using ObdReader.Mobile.Presentation.ViewModels;
 
 namespace ObdReader.Mobile.Presentation.Tests;
@@ -107,14 +108,17 @@ public sealed class BackupTests : IDisposable
         using var old = NewPhone("viejo", trips: 3);
         using var fresh = NewPhone("nuevo", trips: 1);  // ya se había usado un poco
         fresh.Store.Set("car.tiles", "05");  // el respaldo no lo trae
+        ServiceRecord[] services = [new("aceite.Replace", new DateOnly(2026, 8, 1), 60_000), new("refrigerante.Replace", new DateOnly(2026, 9, 1), null)];
+        new AppSettings(old.Store).Services = services;
         using var file = old.Backup();
 
         var (info, problem) = fresh.Service.Prepare(file);
-        Assert.Equal((new BackupInfo(new FakeClock().GetUtcNow(), 3, 3, HasRoutes: true), ""), (info, problem));
+        Assert.Equal((new BackupInfo(new FakeClock().GetUtcNow(), 3, 3, HasRoutes: true, Services: 2), ""), (info, problem));
         Assert.Single(fresh.Trips.List());  // todavía no cambió nada
         fresh.Service.Accept();
         Assert.True(fresh.Reopen());
 
+        Assert.Equal(services, new AppSettings(fresh.Store).Services);
         Assert.Equal(old.Trips.List(), fresh.Trips.List());
         Assert.All(old.Trips.List(), t =>
         {
@@ -240,14 +244,17 @@ public sealed class BackupTests : IDisposable
             LastConnection = new RememberedConnection(ConnectionKind.BluetoothClassic, "00:11:22:33:44:55", BluetoothMethod.Automatic, ProtocolOptions.FromKey("0")), ConnectOnOpen = true,
             LiveMarks = new Dictionary<int, bool> { [5] = true }, CarTiles = [0x05], CarTheme = CarTheme.Dark, Trip = new TripTotals(1, 1, 1, 1, 1, 1), TripMaxCoolant = 80,
             TripLastReading = Start, TripStart = Start, TripId = 1, GearDirect = 30, FuelKind = FuelKind.Diesel, PricesChecked = Start, UpdatesPrice = true, IsThreeLiters = false,
-            Fills = [new TankFill(Start, 1, 1, 1, true, 1, 1)], Measured = (1, 1), OdometerCheck = (1, 1, 1), SavesRoute = true, SpeedCheck = new SpeedCheckTotals(1, 1, 1), TankCapacity = 76, LiveView = "Viaje",
+            Fills = [new TankFill(Start, 1, 1, 1, true, 1, 1)], Measured = (1, 1), OdometerCheck = new(1, 1, 1, Start), SavesRoute = true, SpeedCheck = new SpeedCheckTotals(1, 1, 1), TankCapacity = 76, LiveView = "Viaje",
+            Services = [new("aceite.Replace", new DateOnly(2026, 8, 1), 60_000)], Is4x4 = true, Roads = Roads.Dust,
         };
+        settings.SetTold(inCar: false, ["aceite.Replace"]);
+        settings.SetTold(inCar: true, ["aceite.Replace"]);
         foreach (var kind in Enum.GetValues<FuelKind>())
         {
             settings.SetPrice(kind, 30, new DateOnly(2026, 12, 21));
         }
         var writable = typeof(AppSettings).GetProperties().Where(p => p.CanWrite).Select(p => p.Name);
-        Assert.Equal(22, writable.Count());  // si agregaste uno, ponlo también arriba y en AppSettings.All
+        Assert.Equal(25, writable.Count());  // si agregaste uno, ponlo también arriba y en AppSettings.All
         Assert.Equal(store.Saved.OrderBy(s => s.Key), settings.Export().OrderBy(s => s.Key));
         settings.Import(new Dictionary<string, string> { ["car.theme"] = "Light", ["otra.cosa"] = "x" });
         Assert.Equal([new("car.theme", "Light")], store.Saved);
@@ -289,6 +296,13 @@ public sealed class BackupTests : IDisposable
         var screen = new BackupViewModel(phone.Service, app.Session, app.Driving, files, app, app.Session.Log, clock);
         await screen.SaveCommand.ExecuteAsync(null);
         Assert.Equal("Listo: 2 viajes y 2 llenados, con sus rutas. Quedó en Descargas como lector-obd2-20261225-060000.zip.", screen.Message);
+
+        app.Upkeep.Add([new("aceite.Replace", new DateOnly(2026, 8, 1), null)]);
+        await screen.SaveCommand.ExecuteAsync(null);
+        Assert.StartsWith("Listo: 2 viajes, 2 llenados y 1 mantenimiento, con sus rutas.", screen.Message);
+        app.Upkeep.Remove(app.Upkeep.Records[0]);
+        files.Downloads.Clear();
+        await screen.SaveCommand.ExecuteAsync(null);
 
         await screen.RestoreCommand.ExecuteAsync(null);  // no eligió ninguno
         Assert.Equal(("", 0), (screen.Message, files.Restarts));

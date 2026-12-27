@@ -93,6 +93,26 @@ public interface ILocationSource
     event Action<GeoFix>? Moved;
 }
 
+/// <summary>Lo que dice el aviso de mantenimiento.</summary>
+/// <param name="Text">En una línea, también para el radio.</param>
+/// <param name="Lines">Todo lo que toca, una cosa por renglón.</param>
+public sealed record UpkeepNotice(string Title, string Text, IReadOnlyList<string> Lines);
+
+/// <summary>El aviso de mantenimiento, en el teléfono y en Android Auto. Hay uno solo, que se va actualizando.</summary>
+public interface IUpkeepNotifier
+{
+    /// <summary>Android deja mostrarlo.</summary>
+    bool IsAllowed { get; }
+
+    /// <summary>Pide el permiso; si Android ya no lo pregunta, abre los ajustes de avisos de la app.</summary>
+    Task RequestAsync();
+
+    /// <param name="alert">true = suena y se asoma. false = solo cambia el texto del que ya esté a la vista.</param>
+    void Show(UpkeepNotice notice, bool alert);
+
+    void Clear();
+}
+
 public interface IBackgroundReading
 {
     /// <summary>

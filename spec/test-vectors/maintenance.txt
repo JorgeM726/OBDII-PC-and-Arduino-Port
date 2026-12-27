@@ -1,0 +1,28 @@
+# cada cuántos km | km desde la última vez | cada cuántos días | días desde la última vez | progreso | km que faltan | días que faltan | estado: BIEN, PRONTO, TOCA o "-" si no hay con qué contar (spec §10.9)
+# "-" = no va por eso, o no se sabe
+# recién hecha
+10000 | 0 | 365 | 0 | 0 | 10000 | 365 | BIEN
+# manda lo que va más adelantado
+10000 | 6000 | 365 | 73 | 0.6 | 4000 | 292 | BIEN
+10000 | 1000 | 365 | 219 | 0.6 | 9000 | 146 | BIEN
+# pronto: faltan 1000 km o 30 días
+10000 | 8999 | 365 | 10 | 0.8999 | 1001 | 355 | BIEN
+10000 | 9000 | 365 | 10 | 0.9 | 1000 | 355 | PRONTO
+10000 | 100 | 365 | 334 | 0.915068 | 9900 | 31 | BIEN
+10000 | 100 | 365 | 335 | 0.917808 | 9900 | 30 | PRONTO
+# en un intervalo corto, el último 20 %
+2500 | 1999 | - | - | 0.7996 | 501 | - | BIEN
+2500 | 2000 | - | - | 0.8 | 500 | - | PRONTO
+# toca, justo y pasada
+5000 | 5000 | 182 | 90 | 1 | 0 | 92 | TOCA
+5000 | 5800 | 182 | 90 | 1.16 | -800 | 92 | TOCA
+5000 | 100 | 182 | 200 | 1.098901 | 4900 | -18 | TOCA
+# solo por tiempo, o no se saben los km de la última vez
+- | - | 730 | 365 | 0.5 | - | 365 | BIEN
+5000 | - | 182 | 91 | 0.5 | - | 91 | BIEN
+- | 3000 | 730 | 365 | 0.5 | - | 365 | BIEN
+# el tablero marca menos que la última vez (se corrigió): no va para atrás
+5000 | -20 | - | - | 0 | 5020 | - | BIEN
+# no hay con qué contar
+5000 | - | - | - | - | - | - | -
+- | - | - | - | - | - | - | -

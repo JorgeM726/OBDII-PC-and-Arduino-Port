@@ -6,6 +6,7 @@ using AndroidX.Lifecycle;
 using Microsoft.Maui.Graphics.Platform;
 using ObdReader.Mobile.Drawing;
 using ObdReader.Mobile.Presentation.Driving;
+using ObdReader.Mobile.Presentation.Upkeep;
 using Action = AndroidX.Car.App.Model.Action;
 using ARect = Android.Graphics.Rect;
 using Bitmap = Android.Graphics.Bitmap;
@@ -27,6 +28,7 @@ internal sealed class CarDashboardScreen : Screen, ISurfaceCallback
     private const int BoardMilliseconds = 200;
 
     private readonly CarDashboard _dashboard;
+    private readonly UpkeepReminder _reminder;
     private readonly Handler _handler = new(Looper.MainLooper!);
     private double[] _needles = [];
     private readonly Java.Lang.Runnable _nextFrame;
@@ -43,9 +45,9 @@ internal sealed class CarDashboardScreen : Screen, ISurfaceCallback
     private long _failingSince;  // 0 = se dibuja bien
     private bool _isStuck;
 
-    public CarDashboardScreen(CarContext context, CarDashboard dashboard) : base(context)
+    public CarDashboardScreen(CarContext context, CarDashboard dashboard, UpkeepReminder reminder) : base(context)
     {
-        _dashboard = dashboard;
+        (_dashboard, _reminder) = (dashboard, reminder);
         dashboard.Show(0);  // siempre abre con Mi tablero
         _frame = dashboard.Frame();
         _screenCanvas = new PlatformCanvas(context);
@@ -154,6 +156,7 @@ internal sealed class CarDashboardScreen : Screen, ISurfaceCallback
     private void SetVisible(bool visible)
     {
         _visible = visible;
+        _reminder.IsInCar = visible;
         _handler.RemoveCallbacks(_nextFrame);
         if (visible)
         {

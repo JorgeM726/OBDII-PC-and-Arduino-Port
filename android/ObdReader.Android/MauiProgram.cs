@@ -4,6 +4,7 @@ using ObdReader.Mobile.Presentation.Backup;
 using ObdReader.Mobile.Presentation.Driving;
 using ObdReader.Mobile.Presentation.Services;
 using ObdReader.Mobile.Presentation.Trips;
+using ObdReader.Mobile.Presentation.Upkeep;
 using ObdReader.Mobile.Presentation.ViewModels;
 using ObdReader.Mobile.Navigation;
 using ObdReader.Mobile.Services;
@@ -69,6 +70,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<DrivingComputer>();
         builder.Services.AddSingleton<IReceiptReader, AndroidReceiptReader>();
         builder.Services.AddSingleton<FuelViewModel>();
+        builder.Services.AddSingleton<IUpkeepNotifier, AndroidUpkeepNotifier>();
+        builder.Services.AddSingleton<UpkeepBook>();
+        builder.Services.AddSingleton<UpkeepReminder>();
+        builder.Services.AddSingleton<UpkeepViewModel>();
         builder.Services.AddSingleton<IBackgroundReading, AndroidBackgroundReading>();
         builder.Services.AddSingleton<LiveReader>();
         builder.Services.AddSingleton<CarDashboard>();
@@ -100,6 +105,12 @@ public static class MauiProgram
         Routing.RegisterRoute(TripsPage.Route, typeof(TripsPage));
         builder.Services.AddTransient<TripPage>();
         Routing.RegisterRoute(TripPage.Route, typeof(TripPage));
+        builder.Services.AddTransient<UpkeepPage>();
+        Routing.RegisterRoute(UpkeepPage.Route, typeof(UpkeepPage));
+        builder.Services.AddTransient<UpkeepItemPage>();
+        Routing.RegisterRoute(UpkeepItemPage.Route, typeof(UpkeepItemPage));
+        builder.Services.AddTransient<ServicePage>();
+        Routing.RegisterRoute(ServicePage.Route, typeof(ServicePage));
 
         return builder.Build();
     }

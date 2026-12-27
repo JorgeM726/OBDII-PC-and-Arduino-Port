@@ -4,6 +4,7 @@ using Android.Content.PM;
 using AndroidX.Car.App;
 using AndroidX.Car.App.Validation;
 using ObdReader.Mobile.Presentation.Driving;
+using ObdReader.Mobile.Presentation.Upkeep;
 
 namespace ObdReader.Mobile.Car;
 
@@ -31,6 +32,6 @@ public sealed class CarDashboardService : CarAppService
     private sealed class DashboardSession : Session
     {
         public override Screen OnCreateScreen(Intent? intent) => new CarDashboardScreen(
-            CarContext!, IPlatformApplication.Current!.Services.GetRequiredService<CarDashboard>());
+            CarContext!, IPlatformApplication.Current!.Services.GetRequiredService<CarDashboard>(), IPlatformApplication.Current.Services.GetRequiredService<UpkeepReminder>());
     }
 }

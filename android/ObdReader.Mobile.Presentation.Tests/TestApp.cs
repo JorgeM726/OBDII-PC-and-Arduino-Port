@@ -10,12 +10,13 @@ using ObdReader.Mobile.Presentation.Driving;
 using ObdReader.Mobile.Presentation.Receipts;
 using ObdReader.Mobile.Presentation.Services;
 using ObdReader.Mobile.Presentation.Trips;
+using ObdReader.Mobile.Presentation.Upkeep;
 using ObdReader.Mobile.Presentation.ViewModels;
 
 namespace ObdReader.Mobile.Presentation.Tests;
 
 /// <summary>La app completa sin pantallas: la sesión, los seis ViewModels y servicios falsos.</summary>
-internal sealed class TestApp : IDialogService, IClipboardService, IScreenService, ITransportFactory, IBluetoothDiscovery, IBluetoothPermission, IShareService, ISettingsStore, IFuelPriceSource, IBackgroundReading, ILocationSource, IReceiptReader
+internal sealed class TestApp : IDialogService, IClipboardService, IScreenService, ITransportFactory, IBluetoothDiscovery, IBluetoothPermission, IShareService, ISettingsStore, IFuelPriceSource, IBackgroundReading, ILocationSource, IReceiptReader, IUpkeepNotifier
 {
     private readonly SimulatorTransportFactory _simulators;
     private readonly Dictionary<ICommand, bool> _buttons = [];
@@ -45,10 +46,13 @@ internal sealed class TestApp : IDialogService, IClipboardService, IScreenServic
         Live = new LiveDataViewModel(Session, settings, Reader, Fuel);
         TripList = new TripsViewModel(Trips, Routes, Recorder, Route, Driving, this, this, Session.Log, Clock);
         Vehicle = new VehicleViewModel(Session, this);
+        Upkeep = new UpkeepBook(settings, Driving, Clock);
+        Reminder = new UpkeepReminder(Upkeep, settings, Recorder, this, Clock);
+        Services = new UpkeepViewModel(Upkeep, Driving, Recorder, Reminder, this, this);
         Terminal = new TerminalViewModel(Session);
         Log = new LogViewModel(Session, ui, this, this, new AppDetails("9.9.9", "Android de prueba"));
 
-        foreach (INotifyPropertyChanged source in new INotifyPropertyChanged[] { Session, Connection, Dtc, Live, Fuel, Vehicle, Terminal, Log })
+        foreach (INotifyPropertyChanged source in new INotifyPropertyChanged[] { Session, Connection, Dtc, Live, Fuel, Vehicle, Services, Terminal, Log })
         {
             source.PropertyChanged += (s, e) => ui.OnBoundChange($"{s!.GetType().Name}.{e.PropertyName}");
         }
@@ -139,6 +143,33 @@ internal sealed class TestApp : IDialogService, IClipboardService, IScreenServic
     void IReceiptReader.Discard(string photo) => Photos.Remove(photo);
 
     private TimeProvider Clock { get; }
+
+    public UpkeepBook Upkeep { get; }
+    public UpkeepReminder Reminder { get; }
+    public UpkeepViewModel Services { get; }
+
+    public bool NoticesAllowed { get; set; } = true;
+
+    /// <summary>Los avisos de mantenimiento, en orden. "~" = solo cambió el texto; "x" = se quitó.</summary>
+    public List<string> Notices { get; } = [];
+
+    bool IUpkeepNotifier.IsAllowed => NoticesAllowed;
+
+    Task IUpkeepNotifier.RequestAsync()
+    {
+        NoticesAllowed = true;
+        return Task.CompletedTask;
+    }
+
+    void IUpkeepNotifier.Show(UpkeepNotice notice, bool alert) => Notices.Add($"{(alert ? string.Empty : "~")}{notice.Title}: {notice.Text}");
+
+    void IUpkeepNotifier.Clear()
+    {
+        if (Notices.Count > 0 && Notices[^1] != "x")
+        {
+            Notices.Add("x");
+        }
+    }
 
     public DrivingComputer Driving { get; }
     public TripStore Trips { get; }

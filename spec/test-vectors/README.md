@@ -31,6 +31,7 @@ Formato:
 | `shift.txt` | lecturas `segundos,RPM,carga,marcha[,°C]` separadas por ` / ` · flecha tras cada una: `S`, `B` o `-` |
 | `harsh_events.txt` | lecturas `segundos,km/h` separadas por ` / ` · sucesos `F`/`A`,inicio,pico,antes,después separados por ` / ` |
 | `speed_check.txt` | lecturas `segundos,km/h del vehículo,km/h del GPS` separadas por ` / ` · cuántas sirvieron · GPS ÷ vehículo |
+| `maintenance.txt` | cada cuántos km · km desde la última vez · cada cuántos días · días desde la última vez · progreso · km que faltan · días que faltan · `BIEN`/`PRONTO`/`TOCA` |
 | `trip.txt` | lecturas `segundos,RPM,km/h,L/h` separadas por ` / ` · km · L · segundos encendido · en ralentí · velocidad máxima · RPM máximas · km por galón |
 | `gear.txt` | RPM por km/h aprendidas · lecturas `segundos,RPM,km/h` · marcha tras cada lectura · aprendido al final |
 
